@@ -1,0 +1,279 @@
+{
+  "geradoEm": "2026-12-04T01:13:09.529Z",
+  "dataReferencia": "2026-09-30",
+  "parametros": {
+    "dataReferencia": "2026-09-30",
+    "feriados": [
+      "2026-09-07",
+      "2026-10-12"
+    ],
+    "capacidadeDiaria": 150,
+    "minutosPorTratativa": 12,
+    "cmvPercentual": 0.24,
+    "custoContatoAtendimento": 9,
+    "limiteClienteFiel": 1500,
+    "recompraClienteFiel": 0.7,
+    "recompraDemais": 0.28,
+    "fatorExcecaoMalResolvida": 0.5,
+    "reguaProvavelExtravio": 10,
+    "slaTime": 5,
+    "esperaRespostaCliente": 5
+  },
+  "qualidade": {
+    "linhasNoArquivo": 2042,
+    "pedidosUnicos": 2000,
+    "duplicados": 42,
+    "promessasCorretas": 178,
+    "promessasEmFimDeSemana": 534
+  },
+  "totais": {
+    "casos": 2000,
+    "valor": 220161.37,
+    "perdaImediata": 58076.35,
+    "perdaFutura": 42016.53,
+    "risco": 100092.76,
+    "abertosMais30Dias": 660,
+    "clientesComMaisDeUmaExcecao": 522,
+    "soAgente": 589,
+    "time": 1411,
+    "slaEstourado": 1063
+  },
+  "atrasos": {
+    "A": 149,
+    "B": 85,
+    "C": 72,
+    "D": 191,
+    "DacimaRegua": 39
+  },
+  "porTipo": [
+    {
+      "tipo": "atraso_entrega",
+      "casos": 497,
+      "valor": 52927.52,
+      "risco": 22567.95,
+      "riscoMedio": 45.41,
+      "agente": 306,
+      "time": 191,
+      "abertosMais30Dias": 68
+    },
+    {
+      "tipo": "item_faltante",
+      "casos": 278,
+      "valor": 29468.12,
+      "risco": 14657.37,
+      "riscoMedio": 52.72,
+      "agente": 0,
+      "time": 278,
+      "abertosMais30Dias": 101
+    },
+    {
+      "tipo": "avaria_transporte",
+      "casos": 186,
+      "valor": 25353.58,
+      "risco": 11151.38,
+      "riscoMedio": 59.95,
+      "agente": 0,
+      "time": 186,
+      "abertosMais30Dias": 72
+    },
+    {
+      "tipo": "devolvido_transportadora",
+      "casos": 182,
+      "valor": 19950.47,
+      "risco": 9892.75,
+      "riscoMedio": 54.36,
+      "agente": 0,
+      "time": 182,
+      "abertosMais30Dias": 58
+    },
+    {
+      "tipo": "rastreio_parado",
+      "casos": 169,
+      "valor": 19342.33,
+      "risco": 9196.86,
+      "riscoMedio": 54.42,
+      "agente": 17,
+      "time": 152,
+      "abertosMais30Dias": 61
+    },
+    {
+      "tipo": "falha_personalizacao",
+      "casos": 130,
+      "valor": 17037.57,
+      "risco": 8415.02,
+      "riscoMedio": 64.73,
+      "agente": 0,
+      "time": 130,
+      "abertosMais30Dias": 60
+    },
+    {
+      "tipo": "ruptura_pos_venda",
+      "casos": 121,
+      "valor": 11998.35,
+      "risco": 6792.36,
+      "riscoMedio": 56.14,
+      "agente": 0,
+      "time": 121,
+      "abertosMais30Dias": 61
+    },
+    {
+      "tipo": "endereco_divergente",
+      "casos": 125,
+      "valor": 12457.96,
+      "risco": 6687.43,
+      "riscoMedio": 53.5,
+      "agente": 125,
+      "time": 0,
+      "abertosMais30Dias": 60
+    },
+    {
+      "tipo": "vazamento_produto",
+      "casos": 111,
+      "valor": 11893.03,
+      "risco": 5328.6,
+      "riscoMedio": 48.01,
+      "agente": 0,
+      "time": 111,
+      "abertosMais30Dias": 31
+    },
+    {
+      "tipo": "pagamento_pendente",
+      "casos": 141,
+      "valor": 13530.58,
+      "risco": 2845.24,
+      "riscoMedio": 20.18,
+      "agente": 141,
+      "time": 0,
+      "abertosMais30Dias": 73
+    },
+    {
+      "tipo": "extravio",
+      "casos": 60,
+      "valor": 6201.86,
+      "risco": 2557.8,
+      "riscoMedio": 42.63,
+      "agente": 0,
+      "time": 60,
+      "abertosMais30Dias": 15
+    }
+  ],
+  "capacidade": {
+    "entradaPorDiaUtil": 62.3,
+    "entradaTimePorDiaUtil": 43.9,
+    "sensibilidade": [
+      {
+        "tratativasPorCaso": 1,
+        "casosPorDia": 150,
+        "diasParaZerar": 14
+      },
+      {
+        "tratativasPorCaso": 1.5,
+        "casosPorDia": 100,
+        "diasParaZerar": 26
+      },
+      {
+        "tratativasPorCaso": 2,
+        "casosPorDia": 75,
+        "diasParaZerar": 46
+      },
+      {
+        "tratativasPorCaso": 2.4,
+        "casosPorDia": 63,
+        "diasParaZerar": 77
+      }
+    ]
+  },
+  "causas": [
+    {
+      "causa": "Rota Express no Nordeste",
+      "casosNaCausa": 312,
+      "evitaveis": 252,
+      "riscoEvitado": 12460.45,
+      "acao": "Desviar o volume do NE (imediato) e renegociar ou trocar (estrutural)",
+      "acumuladoPct": 23
+    },
+    {
+      "causa": "CD2 noite (brinde)",
+      "casosNaCausa": 210,
+      "evitaveis": 196,
+      "riscoEvitado": 10132.64,
+      "acao": "Conferência do brinde na separação",
+      "acumuladoPct": 42
+    },
+    {
+      "causa": "Fórmula da data prometida",
+      "casosNaCausa": 157,
+      "evitaveis": 157,
+      "riscoEvitado": 5927.94,
+      "acao": "Calcular a data em dias úteis",
+      "acumuladoPct": 56
+    },
+    {
+      "causa": "Validação de endereço (CEP)",
+      "casosNaCausa": 125,
+      "evitaveis": 125,
+      "riscoEvitado": 6687.43,
+      "acao": "Busca por CEP no checkout",
+      "acumuladoPct": 68
+    },
+    {
+      "causa": "Estoque integrado ao site",
+      "casosNaCausa": 121,
+      "evitaveis": 121,
+      "riscoEvitado": 6792.36,
+      "acao": "Integrar estoque e site",
+      "acumuladoPct": 79
+    },
+    {
+      "causa": "Avaria: Carga Norte + Lescent",
+      "casosNaCausa": 128,
+      "evitaveis": 87,
+      "riscoEvitado": 5638.27,
+      "acao": "Frágil não vai pela Carga Norte + embalagem reforçada",
+      "acumuladoPct": 87
+    },
+    {
+      "causa": "Lote L2607-B",
+      "casosNaCausa": 74,
+      "evitaveis": 74,
+      "riscoEvitado": 3586.2,
+      "acao": "Bloquear o lote e acionar o fornecedor",
+      "acumuladoPct": 94
+    },
+    {
+      "causa": "IMP-02",
+      "casosNaCausa": 77,
+      "evitaveis": 66,
+      "riscoEvitado": 3743.53,
+      "acao": "Manutenção ou troca da impressora",
+      "acumuladoPct": 100
+    }
+  ],
+  "totalEvitavel": 1078,
+  "mapa100": [
+    {
+      "grupo": "Causas concentradas",
+      "casos": 1078,
+      "plano": "Frente 2: corrigir a causa",
+      "pct": 54
+    },
+    {
+      "grupo": "Ruído de base",
+      "casos": 539,
+      "plano": "Frente 1: o agente e a fila tratam",
+      "pct": 27
+    },
+    {
+      "grupo": "Causa desconhecida (falta dado)",
+      "casos": 242,
+      "plano": "O agente coleta o dado",
+      "pct": 12
+    },
+    {
+      "grupo": "Comportamento do cliente",
+      "casos": 141,
+      "plano": "O agente automatiza",
+      "pct": 7
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  id="Defs_Macro" targetNamespace="http://gocase.case/bpmn">
+
+  <bpmn:collaboration id="Colab_Macro">
+    <bpmn:participant id="P_Cliente" name="Cliente" />
+    <bpmn:participant id="P_Gocase" name="Gocase · Gestão de exceções" processRef="Proc_Macro" />
+    <bpmn:participant id="P_Transp" name="Transportadora" />
+    <bpmn:messageFlow id="M1" name="Aviso: o que houve e até quando" sourceRef="T2" targetRef="P_Cliente" />
+    <bpmn:messageFlow id="M2" name="Mensagem, lembrete ou cancelamento" sourceRef="T3" targetRef="P_Cliente" />
+    <bpmn:messageFlow id="M3" name="Solução + opção de reembolso" sourceRef="T7" targetRef="P_Cliente" />
+    <bpmn:messageFlow id="M4" name="Cobrança / indenização" sourceRef="T6" targetRef="P_Transp" />
+    <bpmn:messageFlow id="M5" name="Resposta" sourceRef="P_Transp" targetRef="T6" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Proc_Macro" isExecutable="false">
+    <bpmn:laneSet id="LS_Macro">
+      <bpmn:lane id="L_Agente" name="Agente de IA">
+        <bpmn:flowNodeRef>S1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T7</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E1</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="L_Time" name="Time de Operações">
+        <bpmn:flowNodeRef>G2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T4</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T5</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T6</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="S1" name="Exceção registrada" />
+    <bpmn:task id="T1" name="Classificar tipo, causa raiz e dinheiro em risco" />
+    <bpmn:task id="T2" name="Avisar o cliente: o que houve e até quando" />
+    <bpmn:exclusiveGateway id="G1" name="Precisa do time?" />
+    <bpmn:task id="T3" name="Resolver sozinho (mensagem, lembrete ou cancelamento)" />
+    <bpmn:endEvent id="E2" name="Encerrado pelo agente" />
+    <bpmn:exclusiveGateway id="G2" name="Sinal de fraude?" />
+    <bpmn:task id="T4" name="Revisão humana (antifraude)" />
+    <bpmn:task id="T5" name="Entrar na fila: SLA estourado primeiro, depois dinheiro em risco" />
+    <bpmn:task id="T6" name="Executar a ação (reenviar, reproduzir, cobrar, reembolsar)" />
+    <bpmn:task id="T7" name="Informar o cliente da solução" />
+    <bpmn:endEvent id="E1" name="Caso resolvido" />
+
+    <bpmn:sequenceFlow id="F1" sourceRef="S1" targetRef="T1" />
+    <bpmn:sequenceFlow id="F2" sourceRef="T1" targetRef="T2" />
+    <bpmn:sequenceFlow id="F3" sourceRef="T2" targetRef="G1" />
+    <bpmn:sequenceFlow id="F4" name="Não" sourceRef="G1" targetRef="T3" />
+    <bpmn:sequenceFlow id="F5" sourceRef="T3" targetRef="E2" />
+    <bpmn:sequenceFlow id="F6" name="Sim" sourceRef="G1" targetRef="G2" />
+    <bpmn:sequenceFlow id="F7" name="Sim" sourceRef="G2" targetRef="T4" />
+    <bpmn:sequenceFlow id="F8" sourceRef="T4" targetRef="T5" />
+    <bpmn:sequenceFlow id="F9" name="Não" sourceRef="G2" targetRef="T5" />
+    <bpmn:sequenceFlow id="F10" sourceRef="T5" targetRef="T6" />
+    <bpmn:sequenceFlow id="F11" sourceRef="T6" targetRef="T7" />
+    <bpmn:sequenceFlow id="F12" sourceRef="T7" targetRef="E1" />
+
+    <bpmn:textAnnotation id="A1">
+      <bpmn:text>Princípio: o cliente nunca fica no escuro</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="AS1" sourceRef="A1" targetRef="T2" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="D_Macro">
+    <bpmndi:BPMNPlane id="PL_Macro" bpmnElement="Colab_Macro">
+      <bpmndi:BPMNShape id="P_Cliente_di" bpmnElement="P_Cliente" isHorizontal="true">
+        <dc:Bounds x="100" y="40" width="1300" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P_Gocase_di" bpmnElement="P_Gocase" isHorizontal="true">
+        <dc:Bounds x="100" y="140" width="1300" height="420" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="L_Agente_di" bpmnElement="L_Agente" isHorizontal="true">
+        <dc:Bounds x="130" y="140" width="1270" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="L_Time_di" bpmnElement="L_Time" isHorizontal="true">
+        <dc:Bounds x="130" y="340" width="1270" height="220" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P_Transp_di" bpmnElement="P_Transp" isHorizontal="true">
+        <dc:Bounds x="100" y="620" width="1300" height="60" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="S1_di" bpmnElement="S1"><dc:Bounds x="180" y="222" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T1_di" bpmnElement="T1"><dc:Bounds x="260" y="200" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T2_di" bpmnElement="T2"><dc:Bounds x="420" y="200" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G1_di" bpmnElement="G1" isMarkerVisible="true"><dc:Bounds x="580" y="215" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="560" y="180" width="90" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T3_di" bpmnElement="T3"><dc:Bounds x="690" y="200" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E2_di" bpmnElement="E2"><dc:Bounds x="850" y="222" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G2_di" bpmnElement="G2" isMarkerVisible="true"><dc:Bounds x="580" y="425" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T4_di" bpmnElement="T4"><dc:Bounds x="690" y="410" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T5_di" bpmnElement="T5"><dc:Bounds x="850" y="410" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T6_di" bpmnElement="T6"><dc:Bounds x="1010" y="410" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T7_di" bpmnElement="T7"><dc:Bounds x="1170" y="200" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E1_di" bpmnElement="E1"><dc:Bounds x="1320" y="222" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A1_di" bpmnElement="A1"><dc:Bounds x="160" y="470" width="180" height="45" /></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="F1_di" bpmnElement="F1"><di:waypoint x="216" y="240" /><di:waypoint x="260" y="240" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F2_di" bpmnElement="F2"><di:waypoint x="380" y="240" /><di:waypoint x="420" y="240" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F3_di" bpmnElement="F3"><di:waypoint x="540" y="240" /><di:waypoint x="580" y="240" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F4_di" bpmnElement="F4"><di:waypoint x="630" y="240" /><di:waypoint x="690" y="240" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F5_di" bpmnElement="F5"><di:waypoint x="810" y="240" /><di:waypoint x="850" y="240" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F6_di" bpmnElement="F6"><di:waypoint x="605" y="265" /><di:waypoint x="605" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F7_di" bpmnElement="F7"><di:waypoint x="630" y="450" /><di:waypoint x="690" y="450" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F8_di" bpmnElement="F8"><di:waypoint x="810" y="450" /><di:waypoint x="850" y="450" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F9_di" bpmnElement="F9"><di:waypoint x="605" y="475" /><di:waypoint x="605" y="535" /><di:waypoint x="910" y="535" /><di:waypoint x="910" y="490" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_di" bpmnElement="F10"><di:waypoint x="970" y="450" /><di:waypoint x="1010" y="450" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F11_di" bpmnElement="F11"><di:waypoint x="1130" y="450" /><di:waypoint x="1230" y="450" /><di:waypoint x="1230" y="280" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F12_di" bpmnElement="F12"><di:waypoint x="1290" y="240" /><di:waypoint x="1320" y="240" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="AS1_di" bpmnElement="AS1"><di:waypoint x="250" y="470" /><di:waypoint x="440" y="280" /></bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="M1_di" bpmnElement="M1"><di:waypoint x="480" y="200" /><di:waypoint x="480" y="100" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="M2_di" bpmnElement="M2"><di:waypoint x="750" y="200" /><di:waypoint x="750" y="100" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="M3_di" bpmnElement="M3"><di:waypoint x="1230" y="200" /><di:waypoint x="1230" y="100" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="M4_di" bpmnElement="M4"><di:waypoint x="1030" y="490" /><di:waypoint x="1030" y="620" /><bpmndi:BPMNLabel><dc:Bounds x="950" y="570" width="75" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="M5_di" bpmnElement="M5"><di:waypoint x="1110" y="620" /><di:waypoint x="1110" y="490" /><bpmndi:BPMNLabel><dc:Bounds x="1118" y="570" width="50" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,349 @@
+// =============================================================
+// PREPARAR DADOS
+// Lê os CSVs do desafio, aplica as regras e o fluxograma a cada
+// exceção e salva dois arquivos que o site usa:
+//   dados/processado/casos.json  → os 2.000 casos já analisados
+//   dados/processado/resumo.json → os números do diagnóstico
+// Rodar com:  npm run dados
+// =============================================================
+
+import fs from "node:fs";
+import path from "node:path";
+import {
+  PARAMETROS,
+  NORDESTE,
+  probabilidadeCancelamento,
+  diasUteisEntre,
+  diasCorridosEntre,
+  prazoCorreto,
+  paraData,
+} from "../lib/regras.mjs";
+import { decidirCaminho, causaRaiz } from "../lib/fluxograma.mjs";
+
+const PASTA = path.resolve("dados");
+const SAIDA = path.join(PASTA, "processado");
+const REF = PARAMETROS.dataReferencia;
+
+// Os CSVs originais do desafio NÃO vão para o GitHub (regra do desafio:
+// "não compartilhe os dados"). Na Vercel eles não existem: o site usa
+// os arquivos já processados que estão no repositório.
+const ORIGINAIS = ["pedidos_excecao.csv", "clientes.csv", "transportadoras.csv"];
+if (!ORIGINAIS.every((a) => fs.existsSync(path.join(PASTA, a)))) {
+  if (fs.existsSync(path.join(SAIDA, "casos.json")) && fs.existsSync(path.join(SAIDA, "resumo.json"))) {
+    console.log("CSVs originais ausentes: usando os dados já processados (dados/processado).");
+    process.exit(0);
+  }
+  console.error("Faltam os CSVs originais em dados/ e não há dados processados.");
+  process.exit(1);
+}
+
+// ---------- leitor de CSV (trata campos entre aspas com vírgula) ----------
+function lerCSV(arquivo) {
+  const texto = fs.readFileSync(path.join(PASTA, arquivo), "utf8").replace(/^﻿/, "");
+  const linhas = [];
+  let campo = "";
+  let linha = [];
+  let entreAspas = false;
+  for (let i = 0; i < texto.length; i++) {
+    const c = texto[i];
+    if (entreAspas) {
+      if (c === '"' && texto[i + 1] === '"') { campo += '"'; i++; }
+      else if (c === '"') entreAspas = false;
+      else campo += c;
+    } else if (c === '"') entreAspas = true;
+    else if (c === ",") { linha.push(campo); campo = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && texto[i + 1] === "\n") i++;
+      linha.push(campo); campo = "";
+      if (linha.some((v) => v !== "")) linhas.push(linha);
+      linha = [];
+    } else campo += c;
+  }
+  if (campo !== "" || linha.length) { linha.push(campo); linhas.push(linha); }
+  const [cabecalho, ...dados] = linhas;
+  return dados.map((l) => Object.fromEntries(cabecalho.map((h, i) => [h, l[i] ?? ""])));
+}
+
+const pedidosBrutos = lerCSV("pedidos_excecao.csv");
+const clientes = new Map(lerCSV("clientes.csv").map((c) => [c.customer_id, c]));
+const transportadoras = new Map(
+  lerCSV("transportadoras.csv").map((t) => [`${t.transportadora}|${t.uf_atendida}`, t])
+);
+
+// ---------- 1. remover duplicados (mesmo pedido, status diferente) ----------
+// Premissa: mantemos o primeiro registro de cada pedido.
+const vistos = new Set();
+const pedidos = [];
+for (const p of pedidosBrutos) {
+  if (vistos.has(p.order_id)) continue;
+  vistos.add(p.order_id);
+  pedidos.push(p);
+}
+const duplicados = pedidosBrutos.length - pedidos.length;
+
+const excecoesPorCliente = new Map();
+for (const p of pedidos)
+  excecoesPorCliente.set(p.customer_id, (excecoesPorCliente.get(p.customer_id) || 0) + 1);
+
+// ---------- 2. enriquecer cada caso ----------
+const casos = pedidos.map((p) => {
+  const t = transportadoras.get(`${p.transportadora}|${p.uf}`);
+  const cli = clientes.get(p.customer_id);
+  const valor = Number(p.valor);
+  const sla = Number(t.sla_contratado_dias_uteis);
+  const frete = Number(t.custo_medio_frete);
+  const receita = Number(cli.receita_acumulada);
+  const nPedidos = Math.max(1, Number(cli.n_pedidos));
+
+  const prazo = prazoCorreto(p.data_pedido, sla);
+  const entregue = p.data_entrega !== "";
+  const fim = entregue ? p.data_entrega : REF;
+  const diasAtrasoReal = diasUteisEntre(prazo, fim);
+  const esperaDias = diasUteisEntre(p.data_abertura_excecao, REF);
+
+  const caso = {
+    id: p.order_id,
+    cliente: p.customer_id,
+    marca: p.marca,
+    dataPedido: p.data_pedido,
+    valor,
+    sku: p.sku,
+    produto: p.descricao_produto,
+    qtdItens: Number(p.qtd_itens),
+    brinde: p.brinde_no_pedido === "True",
+    tipo: p.tipo_excecao,
+    status: p.status,
+    transportadora: p.transportadora,
+    uf: p.uf,
+    cidade: p.cidade,
+    nordeste: NORDESTE.includes(p.uf),
+    dataPrometida: p.data_prometida,
+    prazoCorreto: prazo,
+    promessaErrada: p.data_prometida !== prazo,
+    dataEntrega: p.data_entrega || null,
+    entregue,
+    maquina: p.maquina || null,
+    turno: p.turno,
+    cd: p.cd,
+    lote: p.lote_produto,
+    loteDefeituoso:
+      p.tipo_excecao === "vazamento_produto" && p.lote_produto === "L2607-B" && p.sku === "APC-1067",
+    dataAbertura: p.data_abertura_excecao,
+    esperaDias,
+    diasDesdePedido: diasCorridosEntre(p.data_pedido, REF),
+    diasUteisDesdePedido: diasUteisEntre(p.data_pedido, REF),
+    atrasoReal: diasAtrasoReal > 0,
+    diasAtrasoReal,
+    receitaCliente: receita,
+    pedidosCliente: Number(cli.n_pedidos),
+    contatosAtendimento: Number(cli.n_contatos_atendimento),
+    clienteFiel: receita > PARAMETROS.limiteClienteFiel,
+    excecoesDoCliente: excecoesPorCliente.get(p.customer_id),
+    frete,
+  };
+
+  // ---------- 3. dinheiro em risco (fórmula aprovada) ----------
+  const pCancelar = probabilidadeCancelamento(esperaDias);
+  const perdaImediata = caso.tipo === "pagamento_pendente" ? 0 : pCancelar * valor;
+  const pRecompra = caso.clienteFiel ? PARAMETROS.recompraClienteFiel : PARAMETROS.recompraDemais;
+  const ticketMedio = receita / nPedidos;
+  const perdaFutura = pRecompra * PARAMETROS.fatorExcecaoMalResolvida * ticketMedio;
+
+  caso.risco = {
+    chanceCancelar: pCancelar,
+    perdaImediata: arred(perdaImediata),
+    perdaFutura: arred(perdaFutura),
+    total: arred(perdaImediata + perdaFutura),
+  };
+  caso.custoReenvio = arred(PARAMETROS.cmvPercentual * valor + frete);
+  caso.custoReembolso = valor;
+
+  // ---------- 4. caminho do fluxograma e causa raiz ----------
+  caso.caminho = decidirCaminho(caso);
+  caso.executor = caso.caminho.timeFaz ? "time" : "agente";
+  caso.causa = causaRaiz(caso);
+  caso.slaEstourado = caso.executor === "time" && esperaDias > PARAMETROS.slaTime;
+  return caso;
+});
+
+// ---------- 5. fila do time: SLA estourado primeiro, depois dinheiro em risco ----------
+const filaTime = casos
+  .filter((c) => c.executor === "time")
+  .sort((a, b) => b.slaEstourado - a.slaEstourado || b.risco.total - a.risco.total);
+filaTime.forEach((c, i) => (c.posicaoFila = i + 1));
+const filaAgente = casos
+  .filter((c) => c.executor === "agente")
+  .sort((a, b) => b.risco.total - a.risco.total);
+filaAgente.forEach((c, i) => (c.posicaoFila = i + 1));
+
+// ---------- 6. resumo para o diagnóstico ----------
+const soma = (lista, f) => lista.reduce((s, x) => s + f(x), 0);
+const media = (lista, f) => (lista.length ? soma(lista, f) / lista.length : 0);
+const contar = (lista, f) => lista.filter(f).length;
+
+const tipos = [...new Set(casos.map((c) => c.tipo))];
+const porTipo = tipos
+  .map((tipo) => {
+    const g = casos.filter((c) => c.tipo === tipo);
+    return {
+      tipo,
+      casos: g.length,
+      valor: arred(soma(g, (c) => c.valor)),
+      risco: arred(soma(g, (c) => c.risco.total)),
+      riscoMedio: arred(media(g, (c) => c.risco.total)),
+      agente: contar(g, (c) => c.executor === "agente"),
+      time: contar(g, (c) => c.executor === "time"),
+      abertosMais30Dias: contar(g, (c) => diasCorridosEntre(c.dataAbertura, REF) > 30),
+    };
+  })
+  .sort((a, b) => b.risco - a.risco);
+
+// Entrada de exceções: abertas em setembro / dias úteis de setembro
+const abertasSetembro = contar(casos, (c) => c.dataAbertura >= "2026-09-01");
+const diasUteisSetembro = diasUteisEntre("2026-08-31", "2026-09-30");
+const entradaDia = abertasSetembro / diasUteisSetembro;
+const fracaoTime = filaTime.length / casos.length;
+const entradaTimeDia = entradaDia * fracaoTime;
+
+function simularMutirao(tratativasPorCaso, entrada) {
+  const casosDia = PARAMETROS.capacidadeDiaria / tratativasPorCaso;
+  if (casosDia <= entrada) return null; // nunca zera
+  return Math.ceil(filaTime.length / (casosDia - entrada));
+}
+const sensibilidade = [1, 1.5, 2, 2.4].map((k) => ({
+  tratativasPorCaso: k,
+  casosPorDia: Math.round(PARAMETROS.capacidadeDiaria / k),
+  diasParaZerar: simularMutirao(k, entradaTimeDia),
+}));
+
+// ---------- 7. impacto das causas raiz (exceções evitáveis) ----------
+// Evitáveis = casos da causa − o "normal" (média dos demais).
+function causaComExcesso(nome, conjunto, excesso, acao) {
+  const evitaveis = Math.max(0, Math.round(excesso));
+  return {
+    causa: nome,
+    casosNaCausa: conjunto.length,
+    evitaveis,
+    riscoEvitado: arred(evitaveis * media(conjunto, (c) => c.risco.total)),
+    acao,
+  };
+}
+const falhas = casos.filter((c) => c.tipo === "falha_personalizacao");
+const imp02 = falhas.filter((c) => c.maquina === "IMP-02");
+const faltantes = casos.filter((c) => c.tipo === "item_faltante");
+const cd2noite = faltantes.filter((c) => c.cd === "CD2" && c.turno === "noite");
+const rotaNE = casos.filter((c) => c.transportadora === "Rota Express" && c.nordeste);
+const outrasNE = casos.filter((c) => c.transportadora !== "Rota Express" && c.nordeste);
+const ehAtrasoOuRastreio = (c) =>
+  (c.tipo === "atraso_entrega" && c.atrasoReal) || c.tipo === "rastreio_parado";
+const rotaNEproblema = rotaNE.filter(ehAtrasoOuRastreio);
+const avarias = casos.filter((c) => c.tipo === "avaria_transporte");
+const ehCargaOuLescent = (c) => c.transportadora === "Carga Norte" || c.marca === "Lescent";
+const avariaCL = avarias.filter(ehCargaOuLescent);
+const falsos = casos.filter((c) => c.tipo === "atraso_entrega" && !c.atrasoReal);
+const enderecos = casos.filter((c) => c.tipo === "endereco_divergente");
+const rupturas = casos.filter((c) => c.tipo === "ruptura_pos_venda");
+const lote = casos.filter((c) => c.loteDefeituoso);
+
+const causas = [
+  causaComExcesso(
+    "Rota Express no Nordeste", rotaNEproblema,
+    rotaNEproblema.length - rotaNE.length * (contar(outrasNE, ehAtrasoOuRastreio) / outrasNE.length),
+    "Desviar o volume do NE (imediato) e renegociar ou trocar (estrutural)"
+  ),
+  causaComExcesso(
+    "CD2 noite (brinde)", cd2noite,
+    cd2noite.length - (faltantes.length - cd2noite.length) / 5,
+    "Conferência do brinde na separação"
+  ),
+  causaComExcesso("Fórmula da data prometida", falsos, falsos.length, "Calcular a data em dias úteis"),
+  causaComExcesso("Validação de endereço (CEP)", enderecos, enderecos.length, "Busca por CEP no checkout"),
+  causaComExcesso("Estoque integrado ao site", rupturas, rupturas.length, "Integrar estoque e site"),
+  causaComExcesso(
+    "Avaria: Carga Norte + Lescent", avariaCL,
+    avariaCL.length - avarias.length * (contar(casos, ehCargaOuLescent) / casos.length),
+    "Frágil não vai pela Carga Norte + embalagem reforçada"
+  ),
+  causaComExcesso("Lote L2607-B", lote, lote.length, "Bloquear o lote e acionar o fornecedor"),
+  causaComExcesso(
+    "IMP-02", imp02, imp02.length - (falhas.length - imp02.length) / 5,
+    "Manutenção ou troca da impressora"
+  ),
+].sort((a, b) => b.evitaveis - a.evitaveis);
+
+let acumulado = 0;
+const totalEvitavel = soma(causas, (c) => c.evitaveis);
+for (const c of causas) {
+  acumulado += c.evitaveis;
+  c.acumuladoPct = arred((acumulado / totalEvitavel) * 100, 0);
+}
+
+const semDado = contar(casos, (c) => c.causa === "Causa desconhecida (falta dado)");
+const doCliente = contar(casos, (c) => c.causa === "Comportamento do cliente");
+const mapa100 = [
+  { grupo: "Causas concentradas", casos: totalEvitavel, plano: "Frente 2: corrigir a causa" },
+  {
+    grupo: "Ruído de base",
+    casos: casos.length - totalEvitavel - semDado - doCliente,
+    plano: "Frente 1: o agente e a fila tratam",
+  },
+  { grupo: "Causa desconhecida (falta dado)", casos: semDado, plano: "O agente coleta o dado" },
+  { grupo: "Comportamento do cliente", casos: doCliente, plano: "O agente automatiza" },
+].map((g) => ({ ...g, pct: arred((g.casos / casos.length) * 100, 0) }));
+
+const resumo = {
+  geradoEm: new Date().toISOString(),
+  dataReferencia: REF,
+  parametros: PARAMETROS,
+  qualidade: {
+    linhasNoArquivo: pedidosBrutos.length,
+    pedidosUnicos: casos.length,
+    duplicados,
+    promessasCorretas: contar(casos, (c) => !c.promessaErrada),
+    promessasEmFimDeSemana: contar(casos, (c) => [0, 6].includes(paraData(c.dataPrometida).getUTCDay())),
+  },
+  totais: {
+    casos: casos.length,
+    valor: arred(soma(casos, (c) => c.valor)),
+    perdaImediata: arred(soma(casos, (c) => c.risco.perdaImediata)),
+    perdaFutura: arred(soma(casos, (c) => c.risco.perdaFutura)),
+    risco: arred(soma(casos, (c) => c.risco.total)),
+    abertosMais30Dias: contar(casos, (c) => diasCorridosEntre(c.dataAbertura, REF) > 30),
+    clientesComMaisDeUmaExcecao: [...excecoesPorCliente.values()].filter((n) => n > 1).length,
+    soAgente: filaAgente.length,
+    time: filaTime.length,
+    slaEstourado: contar(filaTime, (c) => c.slaEstourado),
+  },
+  atrasos: {
+    A: contar(casos, (c) => c.tipo === "atraso_entrega" && c.entregue && c.atrasoReal),
+    B: contar(casos, (c) => c.tipo === "atraso_entrega" && c.entregue && !c.atrasoReal),
+    C: contar(casos, (c) => c.tipo === "atraso_entrega" && !c.entregue && !c.atrasoReal),
+    D: contar(casos, (c) => c.tipo === "atraso_entrega" && !c.entregue && c.atrasoReal),
+    DacimaRegua: contar(
+      casos,
+      (c) => c.tipo === "atraso_entrega" && !c.entregue && c.diasAtrasoReal > PARAMETROS.reguaProvavelExtravio
+    ),
+  },
+  porTipo,
+  capacidade: {
+    entradaPorDiaUtil: arred(entradaDia, 1),
+    entradaTimePorDiaUtil: arred(entradaTimeDia, 1),
+    sensibilidade,
+  },
+  causas,
+  totalEvitavel,
+  mapa100,
+};
+
+fs.mkdirSync(SAIDA, { recursive: true });
+fs.writeFileSync(path.join(SAIDA, "casos.json"), JSON.stringify(casos));
+fs.writeFileSync(path.join(SAIDA, "resumo.json"), JSON.stringify(resumo, null, 2));
+
+console.log(`OK: ${casos.length} casos (${duplicados} duplicados removidos)`);
+console.log(`Agente sozinho: ${filaAgente.length} | Time: ${filaTime.length}`);
+console.log(`Dinheiro em risco: R$ ${resumo.totais.risco.toLocaleString("pt-BR")}`);
+
+function arred(n, casas = 2) {
+  const f = 10 ** casas;
+  return Math.round(n * f) / f;
+}

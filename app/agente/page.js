@@ -1,0 +1,73 @@
+// =============================================================
+// ABA AGENTE
+// 1. a pessoa escolhe um caso (exemplos prontos, busca ou filtro)
+// 2. a tela mostra os dados e o CAMINHO decidido pelo código
+// 3. "Rodar agente" chama a IA, que investiga e escreve as mensagens
+// 4. a pessoa revisa, edita e aprova (nada é enviado de verdade)
+// =============================================================
+
+import casos from "../../dados/processado/casos.json";
+import SeletorCaso from "../../components/SeletorCaso";
+import DetalheCaso from "../../components/DetalheCaso";
+import RodarAgente from "../../components/RodarAgente";
+
+// Um exemplo de cada situação importante (os mesmos casos testados em 03/12).
+const EXEMPLOS = [
+  { id: "GB7024903", rotulo: "Atraso falso" },
+  { id: "GB7024669", rotulo: "Atraso real" },
+  { id: "GB7005020", rotulo: "Extravio" },
+  { id: "GB7014042", rotulo: "Avaria com sinal de fraude" },
+  { id: "GC7004826", rotulo: "Falha de personalização" },
+  { id: "GB7013605", rotulo: "Devolvido" },
+];
+
+export default async function Agente({ searchParams }) {
+  const { pedido } = await searchParams;
+  const caso = pedido ? casos.find((c) => c.id === pedido) : null;
+
+  // Para a busca vai só o essencial de cada caso (a lista completa pesaria demais).
+  const lista = casos.map((c) => ({
+    id: c.id,
+    tipo: c.tipo,
+    grupo: c.caminho.grupo,
+    risco: c.risco.total,
+    executor: c.executor,
+    revisao: Boolean(c.caminho.revisaoHumana),
+  }));
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
+      <SeletorCaso
+        lista={lista}
+        exemplos={EXEMPLOS.filter((e) => casos.some((c) => c.id === e.id))}
+        selecionado={caso?.id}
+      />
+
+      <div className="space-y-6">
+        {!caso && (
+          <section className="rounded-2xl bg-white shadow-sm p-8">
+            <h2 className="text-lg font-bold text-azul">Como usar</h2>
+            <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm text-stone-700">
+              <li>Escolha um caso ao lado (comece pelos exemplos).</li>
+              <li>Veja o caminho que as regras da empresa já decidiram.</li>
+              <li>Clique em <strong>Rodar agente</strong>: a IA investiga e escreve as mensagens.</li>
+              <li>Revise, edite se precisar e aprove.</li>
+            </ol>
+            <p className="mt-4 text-sm text-stone-500">
+              {pedido
+                ? `Pedido ${pedido} não encontrado.`
+                : "Protótipo: nenhuma mensagem é enviada de verdade."}
+            </p>
+          </section>
+        )}
+
+        {caso && (
+          <>
+            <DetalheCaso caso={caso} />
+            <RodarAgente key={caso.id} id={caso.id} temTransportadora={caso.caminho.destinatarios.includes("transportadora")} />
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

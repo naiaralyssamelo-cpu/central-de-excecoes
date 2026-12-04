@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+/* Identidade visual inspirada no material da GoGroup (cores tiradas do PDF
+   do desafio). Sem logo: é um protótipo de case, não um sistema oficial. */
+:root {
+  --background: #f5f0e8; /* creme */
+  --foreground: #1f2a44;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-azul: #2659a5;
+  --color-azul-escuro: #1d4683;
+  --color-azul-claro: #e8eef7;
+  --color-limao: #d7d900;
+  --color-rosa: #e61782;
+  --color-rosa-claro: #fde8f2;
+  --color-creme: #f5f0e8;
+  --font-sans: var(--font-poppins);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-poppins), system-ui, sans-serif;
+}
