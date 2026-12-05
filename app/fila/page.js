@@ -34,6 +34,7 @@ export default function Fila() {
     espera: c.esperaDias,
     sla: c.slaEstourado,
     risco: c.risco.total,
+    nivel: c.nivel, // confirmacao | time
     revisao: Boolean(c.caminho.revisaoHumana),
     prioridade: Boolean(c.caminho.prioridadeAlta),
     fiel: c.clienteFiel,
@@ -46,7 +47,11 @@ export default function Fila() {
   return (
     <div className="space-y-6">
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Numero rotulo="Casos do time" valor={t.time.toLocaleString("pt-BR")} detalhe={`${t.soAgente} resolvidos só pelo agente`} />
+        <Numero
+          rotulo="Casos do time"
+          valor={t.time.toLocaleString("pt-BR")}
+          detalhe={`${t.niveis.confirmacao.toLocaleString("pt-BR")} para confirmar · ${t.niveis.time} só do time`}
+        />
         <Numero
           rotulo="SLA estourado"
           valor={t.slaEstourado.toLocaleString("pt-BR")}
@@ -58,8 +63,11 @@ export default function Fila() {
       </section>
 
       <p className="rounded-xl border-l-4 border-limao bg-white p-4 text-sm shadow-sm">
-        <strong>Antes do time entrar:</strong> o agente já avisou os {t.casos.toLocaleString("pt-BR")} clientes
-        (o cliente nunca fica no escuro) e resolveu sozinho {t.soAgente} casos. Esta fila é só o que precisa de uma pessoa.
+        <strong>Antes de o time entrar:</strong> o agente já avisou os {t.casos.toLocaleString("pt-BR")} clientes
+        (o cliente nunca fica no escuro) e resolveu sozinho {t.soAgente} casos. Esta fila contém só o que precisa de
+        uma pessoa: <strong>{t.niveis.confirmacao.toLocaleString("pt-BR")} ações já preparadas pelo agente</strong>, que
+        só precisam ser conferidas e confirmadas, e <strong>{t.niveis.time} casos que pedem julgamento</strong> (fotos,
+        caixas vazias e produção).
       </p>
 
       <FilaDoDia linhas={linhas} sensibilidade={resumo.capacidade.sensibilidade} />

@@ -46,7 +46,7 @@ export async function POST(request) {
     contents: [{ role: "user", parts: [{ text: montarPedidoAoAgente(caso) }] }],
     generationConfig: {
       responseMimeType: "application/json",
-      temperature: 0.3, // baixa: queremos respostas consistentes, não criativas
+      temperature: 0.3, // baixa: respostas consistentes, não criativas
     },
   });
 

@@ -12,6 +12,7 @@ export default function FilaDoDia({ linhas, sensibilidade }) {
   const [tipo, setTipo] = useState("");
   const [soSla, setSoSla] = useState(false);
   const [soRevisao, setSoRevisao] = useState(false);
+  const [nivel, setNivel] = useState(""); // "" | confirmacao | time
   const [cenario, setCenario] = useState(0); // índice em sensibilidade (1 tratativa/caso)
   const [pagina, setPagina] = useState(0);
 
@@ -20,9 +21,13 @@ export default function FilaDoDia({ linhas, sensibilidade }) {
   const filtradas = useMemo(
     () =>
       linhas.filter(
-        (l) => (!tipo || l.tipo === tipo) && (!soSla || l.sla) && (!soRevisao || l.revisao)
+        (l) =>
+          (!tipo || l.tipo === tipo) &&
+          (!nivel || l.nivel === nivel) &&
+          (!soSla || l.sla) &&
+          (!soRevisao || l.revisao)
       ),
-    [linhas, tipo, soSla, soRevisao]
+    [linhas, tipo, nivel, soSla, soRevisao]
   );
 
   const totalPaginas = Math.max(1, Math.ceil(filtradas.length / POR_PAGINA));
@@ -70,6 +75,16 @@ export default function FilaDoDia({ linhas, sensibilidade }) {
             <option key={valor} value={valor}>{nome}</option>
           ))}
         </select>
+        <select
+          value={nivel}
+          onChange={filtrar(setNivel)}
+          aria-label="Filtrar por grupo"
+          className="rounded-lg border border-stone-300 bg-white px-3 py-2"
+        >
+          <option value="">Todos os grupos</option>
+          <option value="confirmacao">Agente + confirmação do time</option>
+          <option value="time">Só o time</option>
+        </select>
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={soSla} onChange={filtrar(setSoSla)} className="accent-azul" />
           Só SLA estourado
@@ -109,6 +124,11 @@ export default function FilaDoDia({ linhas, sensibilidade }) {
                     <span className="block font-medium">{NOME_TIPO[l.tipo]}</span>
                     <span className="block text-xs text-stone-500">{l.grupo}</span>
                     <span className="mt-1 flex flex-wrap gap-1">
+                      {l.nivel === "time" ? (
+                        <Selo cor="bg-azul text-white">Só o time</Selo>
+                      ) : (
+                        <Selo cor="border border-azul/30 text-azul">Confirmar</Selo>
+                      )}
                       {l.prioridade && <Selo cor="bg-rosa text-white">Prioridade alta</Selo>}
                       {l.revisao && <Selo cor="bg-limao text-azul">Revisão humana</Selo>}
                       {l.fiel && <Selo cor="bg-azul-claro text-azul">Cliente fiel</Selo>}

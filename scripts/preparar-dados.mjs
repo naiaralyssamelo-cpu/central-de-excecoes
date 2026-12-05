@@ -18,7 +18,14 @@ import {
   prazoCorreto,
   paraData,
 } from "../lib/regras.mjs";
-import { decidirCaminho, causaRaiz } from "../lib/fluxograma.mjs";
+import {
+  decidirCaminho,
+  causaRaiz,
+  nivelDeResolucao,
+  CAUSA_DISPERSA,
+  CAUSA_SEM_DADO,
+  CAUSA_CLIENTE,
+} from "../lib/fluxograma.mjs";
 
 const PASTA = path.resolve("dados");
 const SAIDA = path.join(PASTA, "processado");
@@ -161,6 +168,7 @@ const casos = pedidos.map((p) => {
   // ---------- 4. caminho do fluxograma e causa raiz ----------
   caso.caminho = decidirCaminho(caso);
   caso.executor = caso.caminho.timeFaz ? "time" : "agente";
+  caso.nivel = nivelDeResolucao(caso, caso.caminho); // agente | confirmacao | time
   caso.causa = causaRaiz(caso);
   caso.slaEstourado = caso.executor === "time" && esperaDias > PARAMETROS.slaTime;
   return caso;
@@ -193,6 +201,11 @@ const porTipo = tipos
       riscoMedio: arred(media(g, (c) => c.risco.total)),
       agente: contar(g, (c) => c.executor === "agente"),
       time: contar(g, (c) => c.executor === "time"),
+      niveis: {
+        agente: contar(g, (c) => c.nivel === "agente"),
+        confirmacao: contar(g, (c) => c.nivel === "confirmacao"),
+        time: contar(g, (c) => c.nivel === "time"),
+      },
       abertosMais30Dias: contar(g, (c) => diasCorridosEntre(c.dataAbertura, REF) > 30),
     };
   })
@@ -278,17 +291,37 @@ for (const c of causas) {
   c.acumuladoPct = arred((acumulado / totalEvitavel) * 100, 0);
 }
 
-const semDado = contar(casos, (c) => c.causa === "Causa desconhecida (falta dado)");
-const doCliente = contar(casos, (c) => c.causa === "Comportamento do cliente");
+const semDado = contar(casos, (c) => c.causa === CAUSA_SEM_DADO);
+const doCliente = contar(casos, (c) => c.causa === CAUSA_CLIENTE);
 const mapa100 = [
-  { grupo: "Causas concentradas", casos: totalEvitavel, plano: "Frente 2: corrigir a causa" },
   {
-    grupo: "Ruído de base",
-    casos: casos.length - totalEvitavel - semDado - doCliente,
-    plano: "Frente 1: o agente e a fila tratam",
+    grupo: "Causas concentradas",
+    casos: totalEvitavel,
+    plano: "Frente 2: corrigir a causa",
+    explicacao:
+      "Exceções que se acumulam num mesmo ponto (uma máquina, um lote, um turno, uma transportadora numa região). Corrigida a causa, elas deixam de acontecer.",
   },
-  { grupo: "Causa desconhecida (falta dado)", casos: semDado, plano: "O agente coleta o dado" },
-  { grupo: "Comportamento do cliente", casos: doCliente, plano: "O agente automatiza" },
+  {
+    grupo: CAUSA_DISPERSA,
+    casos: casos.length - totalEvitavel - semDado - doCliente,
+    plano: "Frente 1: o agente e a fila tratam cada caso",
+    explicacao:
+      "Exceções que acontecem em volume normal, espalhadas por todas as máquinas, turnos e transportadoras, sem um ponto que concentre o problema. Toda operação tem esse nível mínimo de falhas: não há uma causa única para corrigir, então cada caso é tratado pelo agente e pela fila.",
+  },
+  {
+    grupo: CAUSA_SEM_DADO,
+    casos: semDado,
+    plano: "O agente coleta o dado que falta",
+    explicacao:
+      "Devolvidos e extravios: a base não registra o motivo. O agente entra em contato com o cliente (endereço errado? ninguém em casa? desistiu?) e registra a resposta. Com esse dado, a causa passa a aparecer e pode virar uma correção da Frente 2.",
+  },
+  {
+    grupo: CAUSA_CLIENTE,
+    casos: doCliente,
+    plano: "O agente automatiza",
+    explicacao:
+      "Pagamentos pendentes: não é uma falha da operação, e sim um pagamento que o cliente não concluiu. O agente envia lembretes com um novo link e, sem pagamento em 5 dias úteis, cancela o pedido.",
+  },
 ].map((g) => ({ ...g, pct: arred((g.casos / casos.length) * 100, 0) }));
 
 const resumo = {
@@ -313,6 +346,11 @@ const resumo = {
     soAgente: filaAgente.length,
     time: filaTime.length,
     slaEstourado: contar(filaTime, (c) => c.slaEstourado),
+    niveis: {
+      agente: contar(casos, (c) => c.nivel === "agente"),
+      confirmacao: contar(casos, (c) => c.nivel === "confirmacao"),
+      time: contar(casos, (c) => c.nivel === "time"),
+    },
   },
   atrasos: {
     A: contar(casos, (c) => c.tipo === "atraso_entrega" && c.entregue && c.atrasoReal),

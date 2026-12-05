@@ -1,7 +1,8 @@
 // =============================================================
 // ABA COMO FUNCIONA (manual de operação; ideia da Lyssa)
-// Para o colaborador: o que o agente faz, por quê, qual é a meta e
-// quem faz o quê. Para a banca: a solução explicada sem apresentação.
+// Consulta rápida para o time tirar dúvidas pontuais: quem resolve,
+// o que fazer em cada tipo de exceção, regras, fluxogramas e perguntas.
+// A história completa e as decisões ficam na aba Diagnóstico.
 // A tabela de caminhos é montada a partir do próprio motor, então
 // nunca fica desatualizada em relação às regras.
 // =============================================================
@@ -9,7 +10,8 @@
 import casos from "../../dados/processado/casos.json";
 import resumo from "../../dados/processado/resumo.json";
 import { PARAMETROS } from "../../lib/regras.mjs";
-import { LIMITES_REVISAO } from "../../lib/fluxograma.mjs";
+import Link from "next/link";
+import { LIMITES_REVISAO, NIVEIS } from "../../lib/fluxograma.mjs";
 import { NOME_TIPO } from "../../lib/rotulos.mjs";
 import VisualizadorBpmn from "../../components/VisualizadorBpmn";
 
@@ -22,9 +24,10 @@ function caminhosDoManual() {
   const grupos = new Map();
   for (const c of casos) {
     const g = grupos.get(c.caminho.grupo) ?? {
-      tipo: c.tipo, casos: 0, revisao: 0, prioridade: 0, exemplo: null, acoesAgente: new Set(),
+      tipo: c.tipo, casos: 0, revisao: 0, prioridade: 0, exemplo: null, acoesAgente: new Set(), niveis: new Set(),
     };
     g.casos++;
+    g.niveis.add(c.nivel);
     if (c.caminho.prioridadeAlta) g.prioridade++;
     g.acoesAgente.add(generico(c.caminho.agenteFaz));
     if (c.caminho.revisaoHumana) g.revisao++;
@@ -74,11 +77,15 @@ const FAMILIAS = [
 const PERGUNTAS = [
   {
     p: "E se a IA errar ou inventar alguma coisa?",
-    r: "A IA não decide nada: o caminho de cada caso vem das regras no código, que dão sempre a mesma resposta. A IA só investiga e escreve. Mesmo assim, toda mensagem passa por uma pessoa, que edita e aprova. No primeiro teste a IA quebrou 2 regras em 4 casos; por isso o código passou a mandar avisos específicos para cada caso, e o botão Aprovar fica travado enquanto houver um [campo] sem preencher.",
+    r: "A IA não decide nada: o caminho de cada caso vem das regras no código, que dão sempre a mesma resposta. A IA só investiga e escreve. Toda ação com custo (reenvio, reembolso, cobrança) passa pela confirmação de uma pessoa. No primeiro teste a IA quebrou 2 regras em 4 casos; por isso o código passou a mandar avisos específicos para cada caso, e o botão Aprovar fica travado enquanto houver um [campo] sem preencher.",
   },
   {
     p: "Por que o agente não resolve tudo sozinho?",
-    r: `Ele resolve sozinho ${n(resumo.totais.soAgente)} casos em que só falta informar o cliente (atrasos falsos, entregas já feitas, pagamento pendente, endereço). Reenviar, reembolsar e cobrar a transportadora mexem com dinheiro e com terceiros: ficam com o time.`,
+    r: `Ele resolve sozinho os ${n(resumo.totais.niveis.agente)} casos em que só é preciso informar o cliente. Nos ${n(resumo.totais.niveis.confirmacao)} casos que mexem com dinheiro, estoque ou terceiros, ele prepara tudo e uma pessoa confirma, porque são ações com custo e difíceis de desfazer. Os ${n(resumo.totais.niveis.time)} casos que dependem de julgamento (avaliar foto, investigar caixa vazia, produzir de novo) ficam com o time.`,
+  },
+  {
+    p: "Por que a IA não avalia as fotos de avaria?",
+    r: "Porque uma foto pode ter sido gerada ou alterada por IA, e usar IA para julgar essa prova seria trocar um risco por outro. A foto serve de evidência para uma pessoa decidir e para cobrar a transportadora.",
   },
   {
     p: "Por que 10 dias úteis para tratar como extravio?",
@@ -100,16 +107,27 @@ const PERGUNTAS = [
 
 export default function ComoFunciona() {
   const caminhos = caminhosDoManual();
-  const cap = resumo.capacidade.sensibilidade[0];
+  const niveis = resumo.totais.niveis;
 
   return (
     <div className="space-y-6">
+      <section className="rounded-2xl border-l-4 border-limao bg-white p-5 text-sm shadow-sm">
+        <p>
+          <strong>Consulta rápida para o time.</strong> Aqui estão as respostas para dúvidas do dia a dia: quem
+          resolve, o que fazer em cada tipo de exceção, as regras e os fluxogramas. A história completa, com as
+          decisões e o plano de ação, está no <Link href="/" className="font-semibold text-azul underline decoration-limao decoration-2 underline-offset-2">Diagnóstico</Link>.
+        </p>
+        <p className="mt-2 text-stone-600">
+          Princípio de toda tratativa: <strong>o cliente nunca fica no escuro</strong>. Toda mensagem diz o que
+          houve, o que está sendo feito e qual é o próximo passo.
+        </p>
+      </section>
+
       <nav className="flex flex-wrap gap-2 text-sm" aria-label="Seções do manual">
         {[
-          ["principios", "Princípios"],
-          ["caminhos", "Quem faz o quê"],
+          ["quem-resolve", "Quem resolve"],
+          ["caminhos", "Por tipo de exceção"],
           ["regras", "Regras e números"],
-          ["metas", "Metas"],
           ["fluxogramas", "Fluxogramas BPMN"],
           ["perguntas", "Perguntas frequentes"],
         ].map(([id, rotulo]) => (
@@ -119,21 +137,13 @@ export default function ComoFunciona() {
         ))}
       </nav>
 
-      <Cartao id="principios" titulo="Princípios">
+      <Cartao id="quem-resolve" titulo="Quem resolve" subtitulo="O critério é o risco da ação, não a dificuldade do caso.">
         <div className="grid gap-4 md:grid-cols-3">
-          {[
-            ["O cliente nunca fica no escuro", "Toda mensagem diz o que aconteceu, o que a Gocase está fazendo e qual é o próximo passo. No dia 1, o agente avisa todos os clientes, inclusive quem vai esperar o time."],
-            ["O código decide, a IA escreve, uma pessoa aprova", "As regras (fluxograma) escolhem o caminho. A IA investiga e redige. O time revisa, edita e aprova antes de enviar."],
-            ["Resolver hoje e fechar a torneira", "Frente 1 trata a fila (agente + time priorizado). Frente 2 corrige as causas que geram as exceções."],
-          ].map(([t, d]) => (
-            <div key={t} className="rounded-xl bg-azul-claro p-5">
-              <span className="mb-3 flex gap-1" aria-hidden>
-                <span className="h-2.5 w-2.5 rounded-full bg-limao" />
-                <span className="h-2.5 w-2.5 rounded-full bg-limao" />
-                <span className="h-2.5 w-2.5 rounded-full bg-limao" />
-              </span>
-              <p className="font-bold text-azul">{t}</p>
-              <p className="mt-2 text-sm">{d}</p>
+          {["agente", "confirmacao", "time"].map((k, i) => (
+            <div key={k} className={`rounded-xl p-5 ${k === "confirmacao" ? "border-2 border-limao bg-[#fbfbe0]" : "bg-azul-claro"}`}>
+              <p className="text-xs font-bold uppercase tracking-[0.15em] text-azul">Grupo {i + 1} · {n(niveis[k])} casos</p>
+              <p className="mt-1 font-bold text-azul">{NIVEIS[k].nome}</p>
+              <p className="mt-2 text-sm">{NIVEIS[k].criterio}</p>
             </div>
           ))}
         </div>
@@ -141,7 +151,7 @@ export default function ComoFunciona() {
 
       <Cartao
         id="caminhos"
-        titulo="Quem faz o quê, em cada tipo de exceção"
+        titulo="O que fazer em cada tipo de exceção"
         subtitulo="Tabela gerada a partir das regras do sistema: se uma regra mudar, o manual muda junto."
       >
         <div className="space-y-8">
@@ -167,6 +177,13 @@ export default function ComoFunciona() {
                             <span className="block font-semibold">{NOME_TIPO[c.tipo]}</span>
                             <span className="block text-xs text-stone-500">{c.grupo}</span>
                             <span className="block text-xs text-stone-500">{n(c.casos)} casos</span>
+                            <span className="mt-1 flex flex-wrap gap-1">
+                              {[...c.niveis].map((k) => (
+                                <span key={k} className="rounded-full bg-azul px-2 py-0.5 text-[11px] font-semibold text-white">
+                                  {NIVEIS[k].nome}
+                                </span>
+                              ))}
+                            </span>
                             {c.prioridade > 0 && (
                               <span className="mt-1 inline-block rounded-full bg-rosa px-2 py-0.5 text-[11px] font-semibold text-white">
                                 Prioridade alta{c.prioridade < c.casos ? `: ${n(c.prioridade)} com +30 dias` : ""}
@@ -220,22 +237,6 @@ export default function ComoFunciona() {
             </div>
           ))}
         </dl>
-      </Cartao>
-
-      <Cartao id="metas" titulo="Metas">
-        <ul className="grid gap-3 md:grid-cols-2">
-          {[
-            ["Nenhum cliente sem mensagem", "100% avisados no dia 1."],
-            ["Zerar a fila acumulada", `~${cap.diasParaZerar} dias úteis de mutirão (premissa: 1 tratativa por caso).`],
-            ["Regime normal", `Todo caso tratado em até ${PARAMETROS.slaTime} dias úteis.`],
-            ["Fechar a torneira", "Entrada para o time de ~44 para ~19 exceções por dia útil com a Frente 2 (teto)."],
-          ].map(([t, d]) => (
-            <li key={t} className="rounded-xl border-l-4 border-limao bg-[#fbfbe0] p-4">
-              <p className="font-bold text-azul">{t}</p>
-              <p className="mt-1 text-sm">{d}</p>
-            </li>
-          ))}
-        </ul>
       </Cartao>
 
       <Cartao

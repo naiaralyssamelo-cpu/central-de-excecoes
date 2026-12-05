@@ -1,5 +1,5 @@
 {
-  "geradoEm": "2026-12-04T01:13:09.529Z",
+  "geradoEm": "2026-12-05T00:57:09.630Z",
   "dataReferencia": "2026-09-30",
   "parametros": {
     "dataReferencia": "2026-09-30",
@@ -36,7 +36,12 @@
     "clientesComMaisDeUmaExcecao": 522,
     "soAgente": 589,
     "time": 1411,
-    "slaEstourado": 1063
+    "slaEstourado": 1063,
+    "niveis": {
+      "agente": 589,
+      "confirmacao": 1037,
+      "time": 374
+    }
   },
   "atrasos": {
     "A": 149,
@@ -54,6 +59,11 @@
       "riscoMedio": 45.41,
       "agente": 306,
       "time": 191,
+      "niveis": {
+        "agente": 306,
+        "confirmacao": 191,
+        "time": 0
+      },
       "abertosMais30Dias": 68
     },
     {
@@ -64,6 +74,11 @@
       "riscoMedio": 52.72,
       "agente": 0,
       "time": 278,
+      "niveis": {
+        "agente": 0,
+        "confirmacao": 257,
+        "time": 21
+      },
       "abertosMais30Dias": 101
     },
     {
@@ -74,6 +89,11 @@
       "riscoMedio": 59.95,
       "agente": 0,
       "time": 186,
+      "niveis": {
+        "agente": 0,
+        "confirmacao": 0,
+        "time": 186
+      },
       "abertosMais30Dias": 72
     },
     {
@@ -84,6 +104,11 @@
       "riscoMedio": 54.36,
       "agente": 0,
       "time": 182,
+      "niveis": {
+        "agente": 0,
+        "confirmacao": 182,
+        "time": 0
+      },
       "abertosMais30Dias": 58
     },
     {
@@ -94,6 +119,11 @@
       "riscoMedio": 54.42,
       "agente": 17,
       "time": 152,
+      "niveis": {
+        "agente": 17,
+        "confirmacao": 152,
+        "time": 0
+      },
       "abertosMais30Dias": 61
     },
     {
@@ -104,6 +134,11 @@
       "riscoMedio": 64.73,
       "agente": 0,
       "time": 130,
+      "niveis": {
+        "agente": 0,
+        "confirmacao": 0,
+        "time": 130
+      },
       "abertosMais30Dias": 60
     },
     {
@@ -114,6 +149,11 @@
       "riscoMedio": 56.14,
       "agente": 0,
       "time": 121,
+      "niveis": {
+        "agente": 0,
+        "confirmacao": 121,
+        "time": 0
+      },
       "abertosMais30Dias": 61
     },
     {
@@ -124,6 +164,11 @@
       "riscoMedio": 53.5,
       "agente": 125,
       "time": 0,
+      "niveis": {
+        "agente": 125,
+        "confirmacao": 0,
+        "time": 0
+      },
       "abertosMais30Dias": 60
     },
     {
@@ -134,6 +179,11 @@
       "riscoMedio": 48.01,
       "agente": 0,
       "time": 111,
+      "niveis": {
+        "agente": 0,
+        "confirmacao": 74,
+        "time": 37
+      },
       "abertosMais30Dias": 31
     },
     {
@@ -144,6 +194,11 @@
       "riscoMedio": 20.18,
       "agente": 141,
       "time": 0,
+      "niveis": {
+        "agente": 141,
+        "confirmacao": 0,
+        "time": 0
+      },
       "abertosMais30Dias": 73
     },
     {
@@ -154,6 +209,11 @@
       "riscoMedio": 42.63,
       "agente": 0,
       "time": 60,
+      "niveis": {
+        "agente": 0,
+        "confirmacao": 60,
+        "time": 0
+      },
       "abertosMais30Dias": 15
     }
   ],
@@ -255,24 +315,28 @@
       "grupo": "Causas concentradas",
       "casos": 1078,
       "plano": "Frente 2: corrigir a causa",
+      "explicacao": "Exceções que se acumulam num mesmo ponto (uma máquina, um lote, um turno, uma transportadora numa região). Corrigida a causa, elas deixam de acontecer.",
       "pct": 54
     },
     {
-      "grupo": "Ruído de base",
+      "grupo": "Exceções dispersas (sem padrão)",
       "casos": 539,
-      "plano": "Frente 1: o agente e a fila tratam",
+      "plano": "Frente 1: o agente e a fila tratam cada caso",
+      "explicacao": "Exceções que acontecem em volume normal, espalhadas por todas as máquinas, turnos e transportadoras, sem um ponto que concentre o problema. Toda operação tem esse nível mínimo de falhas: não há uma causa única para corrigir, então cada caso é tratado pelo agente e pela fila.",
       "pct": 27
     },
     {
-      "grupo": "Causa desconhecida (falta dado)",
+      "grupo": "Causa sem registro (falta o dado)",
       "casos": 242,
-      "plano": "O agente coleta o dado",
+      "plano": "O agente coleta o dado que falta",
+      "explicacao": "Devolvidos e extravios: a base não registra o motivo. O agente entra em contato com o cliente (endereço errado? ninguém em casa? desistiu?) e registra a resposta. Com esse dado, a causa passa a aparecer e pode virar uma correção da Frente 2.",
       "pct": 12
     },
     {
-      "grupo": "Comportamento do cliente",
+      "grupo": "Pagamento não concluído pelo cliente",
       "casos": 141,
       "plano": "O agente automatiza",
+      "explicacao": "Pagamentos pendentes: não é uma falha da operação, e sim um pagamento que o cliente não concluiu. O agente envia lembretes com um novo link e, sem pagamento em 5 dias úteis, cancela o pedido.",
       "pct": 7
     }
   ]

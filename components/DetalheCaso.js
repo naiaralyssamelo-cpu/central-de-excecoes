@@ -1,6 +1,7 @@
 // Dados do pedido + o caminho que o CÓDIGO decidiu (antes de chamar a IA).
 
 import { NOME_TIPO, reais, dataBR } from "../lib/rotulos.mjs";
+import { NIVEIS } from "../lib/fluxograma.mjs";
 
 function Dado({ rotulo, children }) {
   return (
@@ -21,7 +22,7 @@ export default function DetalheCaso({ caso }) {
             <span className="font-mono">{caso.id}</span> · {NOME_TIPO[caso.tipo] ?? caso.tipo}
           </h2>
           <span className="text-sm text-stone-500">
-            {caso.posicaoFila ? `#${caso.posicaoFila} na fila do time` : "Resolvido só pelo agente"}
+            {caso.executor === "time" ? `#${caso.posicaoFila} na fila do time` : "Resolvido só pelo agente"}
           </span>
         </div>
         <p className="mt-1 text-sm text-stone-600">{caso.produto} · {caso.marca}</p>
@@ -62,6 +63,14 @@ export default function DetalheCaso({ caso }) {
           )}
         </div>
         <p className="mt-2 text-base font-bold text-azul">{c.grupo}</p>
+        {NIVEIS[caso.nivel] && (
+          <p className="mt-2 text-sm">
+            <span className="mr-2 rounded-full bg-azul px-3 py-0.5 text-xs font-semibold text-white">
+              {NIVEIS[caso.nivel].nome}
+            </span>
+            {NIVEIS[caso.nivel].criterio}
+          </p>
+        )}
 
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div className="rounded-xl bg-azul-claro p-4">

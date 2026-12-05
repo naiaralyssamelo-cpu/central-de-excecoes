@@ -23,6 +23,14 @@ O site tem 4 abas:
 2. **IA (Google Gemini):** `app/api/agente/route.js` envia o caso e o caminho já decidido. A IA investiga e escreve a mensagem ao cliente, a cobrança à transportadora e o próximo passo do time. Ela **não muda o caminho**, não promete nada fora das regras e não inventa dados (usa marcadores como `[nova data de entrega]`).
 3. **Pessoa:** revisa, edita e aprova. O botão *Aprovar* fica travado enquanto houver um marcador sem preencher. Casos com sinais de fraude vão para revisão humana antes de qualquer reenvio.
 
+Cada caso cai em um de 3 grupos, pelo **risco da ação** (`nivelDeResolucao` em `lib/fluxograma.mjs`):
+
+| Grupo | Critério |
+|---|---|
+| **Só o agente** | Só informação: avisar, lembrar ou cancelar o que não foi pago |
+| **Agente + confirmação do time** | Mexe com dinheiro, estoque ou terceiros, mas a regra já decidiu: o agente prepara, uma pessoa confere e confirma |
+| **Só o time** | Depende de algo que a IA não verifica com segurança (foto que pode ser gerada por IA, caixa vazia) ou exige produção |
+
 Nos testes, a IA sozinha quebrou regras em 2 de 4 casos. Por isso o código passou a mandar avisos específicos de cada caso junto com as instruções (`lib/instrucoes-agente.mjs`).
 
 Princípio que guia tudo: **o cliente nunca fica no escuro**.
