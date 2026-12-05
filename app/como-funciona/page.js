@@ -223,7 +223,8 @@ export default function ComoFunciona() {
         <dl className="grid gap-4 md:grid-cols-2">
           {[
             ["Prazo correto da entrega", "1 dia útil de separação + prazo da transportadora, em dias úteis, contando do dia seguinte ao pedido. O sistema atual conta dias corridos: por isso só 178 de 2.000 datas prometidas estavam certas."],
-            ["Régua de provável extravio", `${PARAMETROS.reguaProvavelExtravio} dias úteis de atraso real: reenviar e oferecer reembolso (CDC art. 35).`],
+            ["Régua de provável extravio", `${PARAMETROS.reguaProvavelExtravio} dias úteis de atraso real: tratar como extravio; o cliente escolhe entre reenvio e reembolso (CDC art. 35).`],
+            ["Reenvio ou reembolso: escolha do cliente", `O agente pergunta e dá ${PARAMETROS.prazoEscolhaReembolso} dias úteis para a resposta. Pediu reembolso: reembolsar. Pediu reenvio ou não respondeu: reenviar. Até lá, o caso fica em “Aguardando resposta” na Fila do dia e volta sozinho, para nunca pagar reenvio e reembolso no mesmo pedido. Com sinal de fraude, a pergunta só sai depois da revisão.`],
             ["SLA do time", `${PARAMETROS.slaTime} dias úteis para agir, contados da abertura da exceção.`],
             ["Espera pela resposta do cliente", `${PARAMETROS.esperaRespostaCliente} dias úteis. Sem resposta: cancelar e reembolsar (ou cancelar, se não houve pagamento).`],
             ["Ordem da fila", "SLA estourado primeiro; depois, maior dinheiro em risco."],

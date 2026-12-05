@@ -15,9 +15,9 @@
     <bpmn:messageFlow id="M_D1b" name="Nova previsão" sourceRef="P_Transp" targetRef="T_D1" />
     <bpmn:messageFlow id="M_Dm" name="Transportadora acionada" sourceRef="T_Dm" targetRef="P_Cliente" />
     <bpmn:messageFlow id="M_R1" name="Cobrança" sourceRef="T_R1" targetRef="P_Transp" />
-    <bpmn:messageFlow id="M_R1m" name="Reenvio + opção de reembolso" sourceRef="T_R1m" targetRef="P_Cliente" />
+    <bpmn:messageFlow id="M_R1m" name="Reenvio ou reembolso? (responder em 2 du)" sourceRef="T_R1m" targetRef="P_Cliente" />
     <bpmn:messageFlow id="M_X" name="Pedido de indenização" sourceRef="T_X" targetRef="P_Transp" />
-    <bpmn:messageFlow id="M_Xm" name="Reenvio + opção de reembolso" sourceRef="T_Xm" targetRef="P_Cliente" />
+    <bpmn:messageFlow id="M_Xm" name="Reenvio ou reembolso? (responder em 2 du)" sourceRef="T_Xm" targetRef="P_Cliente" />
     <bpmn:messageFlow id="M_MOTa" name="Pergunta" sourceRef="T_MOT" targetRef="P_Cliente" />
     <bpmn:messageFlow id="M_MOTb" name="Resposta" sourceRef="P_Cliente" targetRef="T_MOT" />
     <bpmn:messageFlow id="M_Fa" name="Pedido de foto" sourceRef="T_F" targetRef="P_Cliente" />
@@ -76,13 +76,13 @@
     <bpmn:task id="T_D1" name="Acionar a transportadora pedindo prioridade" />
     <bpmn:task id="T_Dm" name="Avisar o cliente: transportadora acionada" />
     <bpmn:endEvent id="E_D" name="Aguardando entrega" />
-    <bpmn:task id="T_R1" name="Provável extravio: reenviar (opção de reembolso) e cobrar a transportadora" />
-    <bpmn:task id="T_R1m" name="Avisar o cliente do reenvio" />
+    <bpmn:task id="T_R1" name="Provável extravio: cobrar a transportadora e preparar reenvio ou reembolso" />
+    <bpmn:task id="T_R1m" name="Perguntar: reenvio ou reembolso? Agir na resposta ou em 2 du" />
     <bpmn:endEvent id="E_R1" name="Resolvido" />
 
     <!-- Extravio -->
-    <bpmn:task id="T_X" name="Reenviar (opção de reembolso) e pedir indenização" />
-    <bpmn:task id="T_Xm" name="Avisar o cliente do reenvio" />
+    <bpmn:task id="T_X" name="Pedir indenização e preparar reenvio ou reembolso" />
+    <bpmn:task id="T_Xm" name="Perguntar: reenvio ou reembolso? Agir na resposta ou em 2 du" />
     <bpmn:endEvent id="E_X" name="Resolvido" />
 
     <!-- Devolvido -->
@@ -97,7 +97,7 @@
     <bpmn:task id="T_F" name="Pedir foto do produto e da etiqueta da caixa" />
     <bpmn:exclusiveGateway id="G_f" name="Sinal de fraude?" />
     <bpmn:task id="T_H" name="Revisão humana (antifraude)" />
-    <bpmn:task id="T_AR" name="Reenviar (opção de reembolso) e registrar contra a transportadora" />
+    <bpmn:task id="T_AR" name="Registrar a avaria; reenvio ou reembolso após a resposta (ou 2 du)" />
     <bpmn:endEvent id="E_AV" name="Resolvido" />
 
     <bpmn:sequenceFlow id="F_S_G0" sourceRef="S" targetRef="G0" />

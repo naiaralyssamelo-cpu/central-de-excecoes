@@ -139,14 +139,15 @@ function planoDeAcao(t, niveis, revisoes, cap) {
         `Envia uma mensagem a todos os ${n(t.casos)} clientes com exceção aberta: o que houve e qual é o próximo passo.`,
         `Resolve sozinho os ${n(niveis.agente)} casos que só precisam de informação.`,
         `Prepara as ações dos ${n(niveis.confirmacao)} casos de confirmação (cobranças, reenvios, respostas).`,
+        `Pergunta o que depende do cliente (reenvio ou reembolso, fotos, motivo da devolução, endereço, pagamento): ${n(t.aguardandoCliente)} casos aguardam a resposta, numa lista própria, e voltam para a fila na resposta ou no prazo (${PARAMETROS.prazoEscolhaReembolso} dias úteis para reenvio ou reembolso; ${PARAMETROS.esperaRespostaCliente} nos demais).`,
       ],
       time: [
-        "Começa pelo topo da fila (SLA estourado e maior dinheiro em risco).",
+        `Começa pelo topo da fila (SLA estourado e maior dinheiro em risco): ${n(t.paraAgirHoje)} casos podem ser tratados já.`,
         `Separa os ${n(revisoes)} casos com sinal de fraude para revisão.`,
       ],
     },
     {
-      fase: `Semanas 1 a 3 · mutirão (~${cap.sensibilidade[0].diasParaZerar} dias úteis)`,
+      fase: `Semanas 1 a ${Math.ceil(cap.sensibilidade[0].diasParaZerar / 5)} · mutirão (~${cap.sensibilidade[0].diasParaZerar} dias úteis)`,
       foco: "Apagar o incêndio",
       agente: [
         "Mantém o cliente informado a cada mudança de status.",
@@ -176,7 +177,7 @@ function planoDeAcao(t, niveis, revisoes, cap) {
       ],
       time: [
         `Todo caso tratado em até ${PARAMETROS.slaTime} dias úteis (SLA).`,
-        `Atraso acima de ${PARAMETROS.reguaProvavelExtravio} dias úteis vira provável extravio: reenvio com opção de reembolso.`,
+        `Atraso acima de ${PARAMETROS.reguaProvavelExtravio} dias úteis vira provável extravio: o cliente escolhe entre reenvio e reembolso (sem resposta em ${PARAMETROS.prazoEscolhaReembolso} dias úteis, segue o reenvio).`,
       ],
     },
     {

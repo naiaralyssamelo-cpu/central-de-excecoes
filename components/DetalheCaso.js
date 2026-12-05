@@ -22,7 +22,11 @@ export default function DetalheCaso({ caso }) {
             <span className="font-mono">{caso.id}</span> · {NOME_TIPO[caso.tipo] ?? caso.tipo}
           </h2>
           <span className="text-sm text-stone-500">
-            {caso.executor === "time" ? `#${caso.posicaoFila} na fila do time` : "Resolvido só pelo agente"}
+            {caso.aguardandoCliente
+              ? `Aguardando o cliente até ${dataBR(caso.aguardandoCliente.ate)}`
+              : caso.executor !== "time"
+                ? "Resolvido só pelo agente"
+                : `#${caso.posicaoFila} na fila do time`}
           </span>
         </div>
         <p className="mt-1 text-sm text-stone-600">{caso.produto} · {caso.marca}</p>
@@ -53,7 +57,7 @@ export default function DetalheCaso({ caso }) {
       <section className="rounded-2xl bg-white shadow-sm p-6">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-azul">
-            Caminho decidido pelas regras (código)
+            Caminho decidido pelas regras de negócio
           </h2>
           {c.prioridadeAlta && (
             <span className="rounded-full bg-rosa px-3 py-0.5 text-xs font-semibold text-white">Prioridade alta</span>
@@ -83,6 +87,16 @@ export default function DetalheCaso({ caso }) {
           </div>
         </div>
 
+        {caso.aguardandoCliente && (
+          <p className="mt-4 rounded-xl border-l-4 border-azul bg-azul-claro p-3 text-sm text-foreground">
+            <strong>Aguardando a resposta do cliente até {dataBR(caso.aguardandoCliente.ate)}</strong> (
+            {caso.aguardandoCliente.prazo} dias úteis).{" "}
+            {caso.aguardandoCliente.quemAge === "time"
+              ? "O caso volta sozinho para a fila na resposta ou nessa data."
+              : "O agente acompanha e encerra o caso na resposta ou nessa data."}{" "}
+            Sem resposta: {caso.aguardandoCliente.semResposta}.
+          </p>
+        )}
         {c.revisaoHumana && (
           <p className="mt-4 rounded-xl border-l-4 border-limao bg-[#fbfbe0] p-3 text-sm text-foreground">
             <strong>Sinais para revisão:</strong> {c.revisaoHumana.join("; ")}. Uma pessoa decide antes de qualquer reenvio.

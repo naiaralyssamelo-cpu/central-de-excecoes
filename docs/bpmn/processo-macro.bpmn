@@ -11,7 +11,7 @@
     <bpmn:participant id="P_Transp" name="Transportadora" />
     <bpmn:messageFlow id="M1" name="Aviso: o que houve e até quando" sourceRef="T2" targetRef="P_Cliente" />
     <bpmn:messageFlow id="M2" name="Mensagem, lembrete ou cancelamento" sourceRef="T3" targetRef="P_Cliente" />
-    <bpmn:messageFlow id="M3" name="Solução + opção de reembolso" sourceRef="T7" targetRef="P_Cliente" />
+    <bpmn:messageFlow id="M3" name="Escolha (reenvio ou reembolso?) e solução" sourceRef="T7" targetRef="P_Cliente" />
     <bpmn:messageFlow id="M4" name="Cobrança / indenização" sourceRef="T6" targetRef="P_Transp" />
     <bpmn:messageFlow id="M5" name="Resposta" sourceRef="P_Transp" targetRef="T6" />
   </bpmn:collaboration>
@@ -45,7 +45,7 @@
     <bpmn:exclusiveGateway id="G2" name="Sinal de fraude?" />
     <bpmn:task id="T4" name="Revisão humana (antifraude)" />
     <bpmn:task id="T5" name="Entrar na fila: SLA estourado primeiro, depois dinheiro em risco" />
-    <bpmn:task id="T6" name="Executar a ação (reenviar, reproduzir, cobrar, reembolsar)" />
+    <bpmn:task id="T6" name="Executar a ação (após a resposta do cliente, quando há escolha)" />
     <bpmn:task id="T7" name="Informar o cliente da solução" />
     <bpmn:endEvent id="E1" name="Caso resolvido" />
 

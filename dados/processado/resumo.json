@@ -1,5 +1,5 @@
 {
-  "geradoEm": "2026-12-05T00:57:09.630Z",
+  "geradoEm": "2026-12-05T01:48:37.703Z",
   "dataReferencia": "2026-09-30",
   "parametros": {
     "dataReferencia": "2026-09-30",
@@ -17,7 +17,8 @@
     "fatorExcecaoMalResolvida": 0.5,
     "reguaProvavelExtravio": 10,
     "slaTime": 5,
-    "esperaRespostaCliente": 5
+    "esperaRespostaCliente": 5,
+    "prazoEscolhaReembolso": 2
   },
   "qualidade": {
     "linhasNoArquivo": 2042,
@@ -34,12 +35,21 @@
     "risco": 100092.76,
     "abertosMais30Dias": 660,
     "clientesComMaisDeUmaExcecao": 522,
-    "soAgente": 589,
-    "time": 1411,
-    "slaEstourado": 1063,
+    "soAgente": 464,
+    "time": 1536,
+    "slaEstourado": 1170,
+    "paraAgirHoje": 397,
+    "aguardandoTime": 1139,
+    "aguardandoCliente": 1148,
+    "aguardandoPorData": {
+      "2026-09-30": 3,
+      "2026-10-01": 2,
+      "2026-10-02": 649,
+      "2026-10-07": 494
+    },
     "niveis": {
-      "agente": 589,
-      "confirmacao": 1037,
+      "agente": 464,
+      "confirmacao": 1162,
       "time": 374
     }
   },
@@ -162,11 +172,11 @@
       "valor": 12457.96,
       "risco": 6687.43,
       "riscoMedio": 53.5,
-      "agente": 125,
-      "time": 0,
+      "agente": 0,
+      "time": 125,
       "niveis": {
-        "agente": 125,
-        "confirmacao": 0,
+        "agente": 0,
+        "confirmacao": 125,
         "time": 0
       },
       "abertosMais30Dias": 60
@@ -219,27 +229,27 @@
   ],
   "capacidade": {
     "entradaPorDiaUtil": 62.3,
-    "entradaTimePorDiaUtil": 43.9,
+    "entradaTimePorDiaUtil": 47.8,
     "sensibilidade": [
       {
         "tratativasPorCaso": 1,
         "casosPorDia": 150,
-        "diasParaZerar": 14
+        "diasParaZerar": 16
       },
       {
         "tratativasPorCaso": 1.5,
         "casosPorDia": 100,
-        "diasParaZerar": 26
+        "diasParaZerar": 30
       },
       {
         "tratativasPorCaso": 2,
         "casosPorDia": 75,
-        "diasParaZerar": 46
+        "diasParaZerar": 57
       },
       {
         "tratativasPorCaso": 2.4,
         "casosPorDia": 63,
-        "diasParaZerar": 77
+        "diasParaZerar": 105
       }
     ]
   },
@@ -338,6 +348,68 @@
       "plano": "O agente automatiza",
       "explicacao": "Pagamentos pendentes: não é uma falha da operação, e sim um pagamento que o cliente não concluiu. O agente envia lembretes com um novo link e, sem pagamento em 5 dias úteis, cancela o pedido.",
       "pct": 7
+    }
+  ],
+  "transportadoras": [
+    {
+      "transportadora": "Rota Express",
+      "casos": 248,
+      "risco": 12911.67,
+      "porCobranca": {
+        "Provável extravio": 87,
+        "Indenização (extravio)": 13,
+        "Prioridade na entrega": 100,
+        "Atualização do rastreio": 32,
+        "Registro de avaria": 16
+      }
+    },
+    {
+      "transportadora": "Carga Norte",
+      "casos": 146,
+      "risco": 8466.6,
+      "porCobranca": {
+        "Registro de avaria": 98,
+        "Indenização (extravio)": 16,
+        "Prioridade na entrega": 16,
+        "Provável extravio": 15,
+        "Atualização do rastreio": 1
+      }
+    },
+    {
+      "transportadora": "Veloz Log",
+      "casos": 69,
+      "risco": 3524.08,
+      "porCobranca": {
+        "Registro de avaria": 25,
+        "Atualização do rastreio": 6,
+        "Provável extravio": 13,
+        "Prioridade na entrega": 12,
+        "Indenização (extravio)": 13
+      }
+    },
+    {
+      "transportadora": "Entrega Já",
+      "casos": 67,
+      "risco": 3494.32,
+      "porCobranca": {
+        "Atualização do rastreio": 7,
+        "Provável extravio": 16,
+        "Prioridade na entrega": 14,
+        "Registro de avaria": 20,
+        "Indenização (extravio)": 10
+      }
+    },
+    {
+      "transportadora": "Postal Nacional",
+      "casos": 59,
+      "risco": 2901.2,
+      "porCobranca": {
+        "Indenização (extravio)": 8,
+        "Registro de avaria": 27,
+        "Provável extravio": 10,
+        "Prioridade na entrega": 10,
+        "Atualização do rastreio": 4
+      }
     }
   ]
 }

@@ -17,6 +17,7 @@ import {
   diasCorridosEntre,
   prazoCorreto,
   paraData,
+  somarDiasUteis,
 } from "../lib/regras.mjs";
 import {
   decidirCaminho,
@@ -171,14 +172,35 @@ const casos = pedidos.map((p) => {
   caso.nivel = nivelDeResolucao(caso, caso.caminho); // agente | confirmacao | time
   caso.causa = causaRaiz(caso);
   caso.slaEstourado = caso.executor === "time" && esperaDias > PARAMETROS.slaTime;
+  // Aguardando o cliente (decidido em 04/12): no Dia 1 o agente envia a
+  // pergunta; o caso sai da fila de ação e volta sozinho na resposta ou no
+  // prazo. Casos em revisão humana esperam a pessoa decidir antes de perguntar.
+  const espera = caso.caminho.aguardaCliente;
+  // Exceção: com sinal de fraude, o caso espera as fotos/resposta e depois vai
+  // para a revisão (mesmoComRevisao). Pagamento pendente traz a data pronta.
+  caso.aguardandoCliente =
+    espera && (!caso.caminho.revisaoHumana || espera.mesmoComRevisao)
+      ? {
+          ate: espera.ate ?? somarDiasUteis(REF, espera.prazo),
+          prazo: espera.prazo,
+          semResposta: espera.semResposta,
+          quemAge: caso.executor, // agente | time
+        }
+      : null;
   return caso;
 });
 
 // ---------- 5. fila do time: SLA estourado primeiro, depois dinheiro em risco ----------
+// filaTime = todo o trabalho do time; a posição na fila só vale para os casos
+// que dá para tratar hoje (os que aguardam o cliente ficam numa lista à parte).
 const filaTime = casos
   .filter((c) => c.executor === "time")
   .sort((a, b) => b.slaEstourado - a.slaEstourado || b.risco.total - a.risco.total);
-filaTime.forEach((c, i) => (c.posicaoFila = i + 1));
+const aguardandoCliente = filaTime.filter((c) => c.aguardandoCliente);
+filaTime
+  .filter((c) => !c.aguardandoCliente)
+  .forEach((c, i) => (c.posicaoFila = i + 1));
+aguardandoCliente.forEach((c) => (c.posicaoFila = null));
 const filaAgente = casos
   .filter((c) => c.executor === "agente")
   .sort((a, b) => b.risco.total - a.risco.total);
@@ -346,6 +368,14 @@ const resumo = {
     soAgente: filaAgente.length,
     time: filaTime.length,
     slaEstourado: contar(filaTime, (c) => c.slaEstourado),
+    paraAgirHoje: filaTime.length - aguardandoCliente.length,
+    aguardandoTime: aguardandoCliente.length, // casos do time esperando o cliente
+    aguardandoCliente: contar(casos, (c) => c.aguardandoCliente), // todos (time + só o agente)
+    aguardandoPorData: Object.fromEntries(
+      [...new Set(casos.filter((c) => c.aguardandoCliente).map((c) => c.aguardandoCliente.ate))]
+        .sort()
+        .map((d) => [d, contar(casos, (c) => c.aguardandoCliente?.ate === d)])
+    ),
     niveis: {
       agente: contar(casos, (c) => c.nivel === "agente"),
       confirmacao: contar(casos, (c) => c.nivel === "confirmacao"),
@@ -371,6 +401,20 @@ const resumo = {
   causas,
   totalEvitavel,
   mapa100,
+  // Cobranças às transportadoras (04/12): uma cobrança por transportadora, em lote.
+  transportadoras: [...new Set(casos.filter((c) => c.caminho.cobranca).map((c) => c.transportadora))]
+    .map((nome) => {
+      const g = casos.filter((c) => c.caminho.cobranca && c.transportadora === nome);
+      return {
+        transportadora: nome,
+        casos: g.length,
+        risco: arred(soma(g, (c) => c.risco.total)),
+        porCobranca: Object.fromEntries(
+          [...new Set(g.map((c) => c.caminho.cobranca))].map((k) => [k, contar(g, (c) => c.caminho.cobranca === k)])
+        ),
+      };
+    })
+    .sort((a, b) => b.casos - a.casos),
 };
 
 fs.mkdirSync(SAIDA, { recursive: true });
@@ -379,6 +423,9 @@ fs.writeFileSync(path.join(SAIDA, "resumo.json"), JSON.stringify(resumo, null, 2
 
 console.log(`OK: ${casos.length} casos (${duplicados} duplicados removidos)`);
 console.log(`Agente sozinho: ${filaAgente.length} | Time: ${filaTime.length}`);
+console.log(
+  `Aguardando o cliente: ${resumo.totais.aguardandoCliente} (time: ${aguardandoCliente.length}) ${JSON.stringify(resumo.totais.aguardandoPorData)}`
+);
 console.log(`Dinheiro em risco: R$ ${resumo.totais.risco.toLocaleString("pt-BR")}`);
 
 function arred(n, casas = 2) {
