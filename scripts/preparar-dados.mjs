@@ -383,6 +383,25 @@ const mapa100 = [
   },
 ].map((g) => ({ ...g, pct: arred((g.casos / casos.length) * 100, 0) }));
 
+// ---------- 6b. quanto a solução recupera (decidido em 04/12) ----------
+// Estimativas com a mesma fórmula do risco, em três partes:
+//  1. receita futura: a perda futura só existe se a exceção for mal resolvida;
+//     resolver bem e com o cliente informado protege esse valor (teto).
+//  2. cancelamentos evitados: casos ainda com até 10 dias úteis de espera;
+//     tratados agora, a chance de cancelar não sobe ao patamar máximo (40%).
+//  3. prevenção: risco que deixa de surgir com as 8 causas corrigidas, a cada
+//     60 dias (o período da base). Também é teto.
+const CHANCE_MAXIMA = probabilidadeCancelamento(Infinity);
+const aindaNoPrazo = casos.filter(
+  (c) => c.tipo !== "pagamento_pendente" && c.risco.chanceCancelar < CHANCE_MAXIMA
+);
+const recuperacao = {
+  receitaFutura: arred(soma(casos, (c) => c.risco.perdaFutura)),
+  cancelamentosEvitados: arred(soma(aindaNoPrazo, (c) => c.valor * (CHANCE_MAXIMA - c.risco.chanceCancelar))),
+  casosAindaNoPrazo: aindaNoPrazo.length,
+  prevencao60Dias: arred(soma(causas, (c) => c.riscoEvitado)),
+};
+
 const resumo = {
   geradoEm: new Date().toISOString(),
   dataReferencia: REF,
@@ -437,6 +456,7 @@ const resumo = {
   },
   causas,
   totalEvitavel,
+  recuperacao,
   mapa100,
   auditoria: {
     semana: semanaAuditoria,

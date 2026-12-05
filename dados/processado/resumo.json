@@ -1,5 +1,5 @@
 {
-  "geradoEm": "2026-12-05T01:54:54.609Z",
+  "geradoEm": "2026-12-05T02:23:57.478Z",
   "dataReferencia": "2026-09-30",
   "parametros": {
     "dataReferencia": "2026-09-30",
@@ -320,6 +320,12 @@
     }
   ],
   "totalEvitavel": 1078,
+  "recuperacao": {
+    "receitaFutura": 42016.53,
+    "cancelamentosEvitados": 24576.1,
+    "casosAindaNoPrazo": 760,
+    "prevencao60Dias": 54968.82
+  },
   "mapa100": [
     {
       "grupo": "Causas concentradas",

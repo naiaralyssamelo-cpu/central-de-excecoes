@@ -282,6 +282,38 @@ export default function Diagnostico() {
           prova={`${mil(t.risco)} em risco (${mil(t.perdaImediata)} no pedido atual + ${mil(t.perdaFutura)} em receita futura estimada); ${n(t.abertosMais30Dias)} casos abertos há +30 dias`}
           decisao="Priorizar pelo dinheiro em risco, e não pela ordem de chegada. Também foi identificado que a conta não fecha: a capacidade é de 150 tratativas/dia contra ~62 exceções/dia, mas há 2.000 acumuladas. O problema é de fluxo, não só de volume."
         >
+          {/* Quanto a solução recupera (decidido em 04/12): estimativas do motor, sem somar as partes */}
+          <div className="mt-4 rounded-xl border-2 border-limao bg-[#fbfbe0] p-4">
+            <p className="text-sm font-bold text-azul">Quanto a solução recupera</p>
+            <ul className="mt-3 grid gap-3 sm:grid-cols-3">
+              <li className="rounded-lg bg-white p-3">
+                <p className="text-xl font-bold text-azul">até {mil(resumo.recuperacao.receitaFutura)}</p>
+                <p className="mt-1 text-xs">
+                  <strong>Receita futura protegida.</strong> Essa perda só acontece quando a exceção é mal resolvida.
+                  Resolver bem, com o cliente informado, preserva a chance de ele voltar a comprar.
+                </p>
+              </li>
+              <li className="rounded-lg bg-white p-3">
+                <p className="text-xl font-bold text-azul">{mil(resumo.recuperacao.cancelamentosEvitados)}</p>
+                <p className="mt-1 text-xs">
+                  <strong>Cancelamentos evitados.</strong> {n(resumo.recuperacao.casosAindaNoPrazo)} casos ainda têm até
+                  10 dias úteis de espera. Tratados agora, a chance de cancelar não sobe para 40%.
+                </p>
+              </li>
+              <li className="rounded-lg bg-white p-3">
+                <p className="text-xl font-bold text-azul">até {mil(resumo.recuperacao.prevencao60Dias / 2)} por mês</p>
+                <p className="mt-1 text-xs">
+                  <strong>Prevenção.</strong> Nos últimos 60 dias, {n(resumo.totalEvitavel)} exceções vieram das 8 causas
+                  do passo IV e colocaram {mil(resumo.recuperacao.prevencao60Dias)} em risco. Corrigidas essas causas,
+                  exceções como essas deixam de acontecer, e esse risco deixa de surgir.
+                </p>
+              </li>
+            </ul>
+            <p className="mt-3 text-xs text-stone-600">
+              São estimativas com a mesma fórmula do risco, e não valores garantidos. As partes não se somam: as duas
+              primeiras tratam a fila de hoje e a terceira evita as exceções dos próximos meses.
+            </p>
+          </div>
           <Detalhe titulo="Ver a fórmula e o risco por tipo">
             <div className="mb-4 space-y-3 rounded-xl bg-azul-claro p-4 text-sm">
               <p>
@@ -552,6 +584,33 @@ export default function Diagnostico() {
           <li>Tratativa de 12 min = um contato, não um caso resolvido. Por isso o plano mostra cenários de 1 a 2,4 tratativas por caso.</li>
           <li>Exceções evitáveis são um teto: supõem que, corrigida, cada causa volta ao nível das demais.</li>
           <li>O esforço da matriz, os limites antifraude e as áreas responsáveis no plano são propostas, ajustáveis com o time.</li>
+        </ul>
+      </section>
+
+      {/* Observações: cuidados com dados e limites do protótipo (decidido em 04/12) */}
+      <section className="rounded-2xl border-2 border-dashed border-azul/30 bg-white p-6">
+        <h2 className="text-lg font-bold text-azul">Observações</h2>
+        <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">
+          <li>
+            <strong>Dados:</strong> os arquivos originais e o enunciado do desafio não foram publicados. O site usa
+            apenas a base já processada, necessária para funcionar. Num ambiente real, ela ficaria num banco com acesso
+            controlado.
+          </li>
+          <li>
+            <strong>Chave da IA:</strong> fica só no servidor. Quem abre o site não tem acesso a ela.
+          </li>
+          <li>
+            <strong>O mínimo para a IA:</strong> o agente recebe apenas os dados do caso, sem nome nem contato do
+            cliente. Em produção, o indicado é um plano contratado em que os dados não são usados para treinar o modelo.
+          </li>
+          <li>
+            <strong>Protótipo:</strong> nenhuma mensagem é enviada de verdade. O histórico do agente fica salvo só no
+            navegador, porque o protótipo não tem banco de dados.
+          </li>
+          <li>
+            <strong>Rastreabilidade:</strong> cada decisão foi registrada ao longo do trabalho. Após o processo
+            seletivo, o site e o repositório serão retirados do ar.
+          </li>
         </ul>
       </section>
     </div>
