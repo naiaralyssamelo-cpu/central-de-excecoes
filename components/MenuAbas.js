@@ -9,7 +9,7 @@ const ABAS = [
   { href: "/", rotulo: "Diagnóstico" },
   { href: "/fila", rotulo: "Fila do dia" },
   { href: "/agente", rotulo: "Agente" },
-  { href: "/como-funciona", rotulo: "Como funciona" },
+  { href: "/consultas-rapidas", rotulo: "Consultas rápidas" },
 ];
 
 export default function MenuAbas() {

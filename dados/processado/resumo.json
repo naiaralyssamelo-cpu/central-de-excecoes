@@ -1,5 +1,5 @@
 {
-  "geradoEm": "2026-12-05T01:48:37.703Z",
+  "geradoEm": "2026-12-05T01:54:54.609Z",
   "dataReferencia": "2026-09-30",
   "parametros": {
     "dataReferencia": "2026-09-30",
@@ -350,6 +350,48 @@
       "pct": 7
     }
   ],
+  "auditoria": {
+    "semana": {
+      "inicio": "2026-09-28",
+      "fim": "2026-10-02"
+    },
+    "tamanho": 10,
+    "universo": 464,
+    "casos": [
+      "GC7009763",
+      "GC7021103",
+      "GC7012006",
+      "GC7012917",
+      "GC7019374",
+      "GC7007874",
+      "GB7006194",
+      "GB7025214",
+      "GB7022700",
+      "GB7023182"
+    ],
+    "porCaminho": {
+      "B · entregue, atraso falso": {
+        "casos": 85,
+        "amostra": 2
+      },
+      "C · a caminho, atraso falso": {
+        "casos": 72,
+        "amostra": 1
+      },
+      "A · entregue com atraso real": {
+        "casos": 149,
+        "amostra": 3
+      },
+      "Pagamento pendente": {
+        "casos": 141,
+        "amostra": 3
+      },
+      "Rastreio parado · ainda no prazo": {
+        "casos": 17,
+        "amostra": 1
+      }
+    }
+  },
   "transportadoras": [
     {
       "transportadora": "Rota Express",

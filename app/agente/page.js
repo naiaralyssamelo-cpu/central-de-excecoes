@@ -6,6 +6,7 @@
 // 4. a pessoa revisa, edita e aprova (nada é enviado de verdade)
 // =============================================================
 
+import Link from "next/link";
 import casos from "../../dados/processado/casos.json";
 import SeletorCaso from "../../components/SeletorCaso";
 import DetalheCaso from "../../components/DetalheCaso";
@@ -44,6 +45,19 @@ export default async function Agente({ searchParams }) {
       />
 
       <div className="space-y-6">
+        <Link
+          href="/agente/auditoria"
+          className="flex items-center justify-between gap-4 rounded-2xl border-2 border-limao bg-white p-4 shadow-sm hover:bg-[#fbfbe0]"
+        >
+          <span>
+            <span className="block font-bold text-azul">Auditoria e histórico do agente</span>
+            <span className="block text-sm text-stone-600">
+              Os 10 casos da semana para conferir e tudo o que o agente fez, com o porquê de cada decisão.
+            </span>
+          </span>
+          <span className="text-xl font-bold text-azul">→</span>
+        </Link>
+
         {!caso && (
           <section className="rounded-2xl bg-white shadow-sm p-8">
             <h2 className="text-lg font-bold text-azul">Como usar</h2>

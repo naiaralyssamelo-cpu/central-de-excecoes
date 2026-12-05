@@ -13,7 +13,7 @@ O site tem 4 abas:
 | **Diagnóstico** | Liderança | Dinheiro em risco, mapa dos 100% das exceções, Pareto das causas raiz, matriz esforço × impacto e plano |
 | **Fila do dia** | Time de Operações | Casos que precisam de uma pessoa, na ordem *SLA estourado → dinheiro em risco*, com o lote que cabe na capacidade de hoje |
 | **Agente** | Time de Operações | Escolhe um caso → o agente investiga e escreve as mensagens → uma pessoa revisa, edita e aprova |
-| **Como funciona** | Todos | Manual de operação: quem faz o quê em cada tipo de exceção, regras, metas, fluxogramas BPMN e perguntas frequentes |
+| **Consultas rápidas** | Time de Operações | Princípios, quem resolve, o que fazer em cada tipo de exceção, regras, fluxogramas BPMN e perguntas frequentes |
 
 ## Como o agente funciona
 

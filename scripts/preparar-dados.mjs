@@ -206,6 +206,43 @@ const filaAgente = casos
   .sort((a, b) => b.risco.total - a.risco.total);
 filaAgente.forEach((c, i) => (c.posicaoFila = i + 1));
 
+// ---------- 5b. auditoria do agente (decidido em 04/12) ----------
+// Toda semana, 10 casos que o agente resolveu sozinho são sorteados para uma
+// pessoa conferir regra, dados, tom e resultado. A amostra passa por todos os
+// caminhos (proporcional, no mínimo 1 de cada). Sorteio com semente fixa por
+// semana: a mesma semana sempre gera a mesma amostra.
+const TAMANHO_AMOSTRA = 10;
+function sortear(lista, n, semente) {
+  let s = semente;
+  const aleatorio = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648);
+  return [...lista]
+    .map((x) => [aleatorio(), x])
+    .sort((a, b) => a[0] - b[0])
+    .slice(0, n)
+    .map((p) => p[1]);
+}
+const doAgente = casos.filter((c) => c.nivel === "agente");
+const caminhosAgente = [...new Set(doAgente.map((c) => c.caminho.grupo))];
+const cotas = caminhosAgente.map((g) => {
+  const n = contarSimples(doAgente, (c) => c.caminho.grupo === g);
+  return { g, n, cota: Math.max(1, Math.floor((n / doAgente.length) * TAMANHO_AMOSTRA)) };
+});
+// Ajusta para somar 10: tira dos maiores ou dá aos maiores.
+while (cotas.reduce((s, c) => s + c.cota, 0) > TAMANHO_AMOSTRA) cotas.sort((a, b) => b.cota - a.cota)[0].cota--;
+while (cotas.reduce((s, c) => s + c.cota, 0) < TAMANHO_AMOSTRA)
+  cotas.sort((a, b) => b.n / doAgente.length - b.cota / 10 - (a.n / doAgente.length - a.cota / 10))[0].cota++;
+const semanaAuditoria = { inicio: "2026-09-28", fim: "2026-10-02" };
+const amostraAuditoria = cotas.flatMap(({ g, cota }, i) =>
+  sortear(
+    doAgente.filter((c) => c.caminho.grupo === g),
+    cota,
+    20260928 + i
+  ).map((c) => c.id)
+);
+function contarSimples(lista, f) {
+  return lista.filter(f).length;
+}
+
 // ---------- 6. resumo para o diagnóstico ----------
 const soma = (lista, f) => lista.reduce((s, x) => s + f(x), 0);
 const media = (lista, f) => (lista.length ? soma(lista, f) / lista.length : 0);
@@ -401,6 +438,13 @@ const resumo = {
   causas,
   totalEvitavel,
   mapa100,
+  auditoria: {
+    semana: semanaAuditoria,
+    tamanho: TAMANHO_AMOSTRA,
+    universo: doAgente.length,
+    casos: amostraAuditoria,
+    porCaminho: Object.fromEntries(cotas.map((c) => [c.g, { casos: c.n, amostra: c.cota }])),
+  },
   // Cobranças às transportadoras (04/12): uma cobrança por transportadora, em lote.
   transportadoras: [...new Set(casos.filter((c) => c.caminho.cobranca).map((c) => c.transportadora))]
     .map((nome) => {

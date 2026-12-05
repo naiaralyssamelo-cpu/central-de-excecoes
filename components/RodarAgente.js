@@ -3,6 +3,7 @@
 // Princípio: a IA escreve, uma pessoa aprova. Nada é enviado de verdade.
 
 import { useState } from "react";
+import { rodarAgente } from "../lib/historico-local";
 
 function Mensagem({ titulo, textoInicial }) {
   const [texto, setTexto] = useState(textoInicial);
@@ -70,13 +71,7 @@ export default function RodarAgente({ id, temTransportadora }) {
     setEstado("rodando");
     setErro("");
     try {
-      const resposta = await fetch("/api/agente", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id }),
-      });
-      const dados = await resposta.json();
-      if (!resposta.ok) throw new Error(dados.erro || "Erro desconhecido.");
+      const dados = await rodarAgente(id); // também grava no histórico (transparência)
       setResultado(dados);
       setRodada((n) => n + 1); // nova rodada = mensagens novas (descarta edições antigas)
       setEstado("pronto");

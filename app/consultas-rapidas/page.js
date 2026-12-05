@@ -1,5 +1,5 @@
 // =============================================================
-// ABA COMO FUNCIONA (manual de operação; ideia da Lyssa)
+// ABA CONSULTAS RÁPIDAS (antes "Como funciona"; renomeada em 04/12)
 // Consulta rápida para o time tirar dúvidas pontuais: quem resolve,
 // o que fazer em cada tipo de exceção, regras, fluxogramas e perguntas.
 // A história completa e as decisões ficam na aba Diagnóstico.
@@ -14,6 +14,7 @@ import Link from "next/link";
 import { LIMITES_REVISAO, NIVEIS } from "../../lib/fluxograma.mjs";
 import { NOME_TIPO } from "../../lib/rotulos.mjs";
 import VisualizadorBpmn from "../../components/VisualizadorBpmn";
+import { PRINCIPIOS } from "../../lib/principios.mjs";
 
 const n = (v) => v.toLocaleString("pt-BR");
 const pct = (v) => `${Math.round(v * 100)}%`;
@@ -84,6 +85,10 @@ const PERGUNTAS = [
     r: `Ele resolve sozinho os ${n(resumo.totais.niveis.agente)} casos em que só é preciso informar o cliente. Nos ${n(resumo.totais.niveis.confirmacao)} casos que mexem com dinheiro, estoque ou terceiros, ele prepara tudo e uma pessoa confirma, porque são ações com custo e difíceis de desfazer. Os ${n(resumo.totais.niveis.time)} casos que dependem de julgamento (avaliar foto, investigar caixa vazia, produzir de novo) ficam com o time.`,
   },
   {
+    p: "Quem confere o que o agente faz sozinho?",
+    r: `Uma vez por semana, uma pessoa audita 10 casos sorteados entre os ${n(resumo.totais.niveis.agente)} que o agente resolve sozinho, passando por todos os caminhos. São 4 perguntas por caso: a regra estava certa? Os dados são verdadeiros? O tom está bom? O cliente sabe o que vem depois? Se mais de 1 em 10 precisar de ajuste, a regra ou as instruções do agente são revisadas. Além da amostra, o histórico mostra tudo o que o agente fez, com o porquê de cada decisão.`,
+  },
+  {
     p: "Por que a IA não avalia as fotos de avaria?",
     r: "Porque uma foto pode ter sido gerada ou alterada por IA, e usar IA para julgar essa prova seria trocar um risco por outro. A foto serve de evidência para uma pessoa decidir e para cobrar a transportadora.",
   },
@@ -105,7 +110,7 @@ const PERGUNTAS = [
   },
 ];
 
-export default function ComoFunciona() {
+export default function ConsultasRapidas() {
   const caminhos = caminhosDoManual();
   const niveis = resumo.totais.niveis;
 
@@ -117,9 +122,23 @@ export default function ComoFunciona() {
           resolve, o que fazer em cada tipo de exceção, as regras e os fluxogramas. A história completa, com as
           decisões e o plano de ação, está no <Link href="/" className="font-semibold text-azul underline decoration-limao decoration-2 underline-offset-2">Diagnóstico</Link>.
         </p>
+        <p className="mt-3 font-semibold text-azul">Princípios de toda tratativa</p>
+        <ul className="mt-1 space-y-1 text-stone-700">
+          {PRINCIPIOS.map((p) => (
+            <li key={p.titulo} className="flex gap-2">
+              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-limao" aria-hidden />
+              <span>
+                <strong>{p.titulo}.</strong> {p.texto}
+              </span>
+            </li>
+          ))}
+        </ul>
         <p className="mt-2 text-stone-600">
-          Princípio de toda tratativa: <strong>o cliente nunca fica no escuro</strong>. Toda mensagem diz o que
-          houve, o que está sendo feito e qual é o próximo passo.
+          O rastro de cada decisão está na{" "}
+          <Link href="/agente/auditoria" className="font-semibold text-azul underline decoration-limao decoration-2 underline-offset-2">
+            Auditoria e histórico do agente
+          </Link>
+          .
         </p>
       </section>
 

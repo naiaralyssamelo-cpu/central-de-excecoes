@@ -15,6 +15,7 @@ import { PARAMETROS } from "../lib/regras.mjs";
 import { NIVEIS } from "../lib/fluxograma.mjs";
 import { NOME_TIPO, reais } from "../lib/rotulos.mjs";
 import DetalheBpmn from "../components/DetalheBpmn";
+import { PRINCIPIOS } from "../lib/principios.mjs";
 
 const mil = (v) => `R$ ${(v / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mil`;
 const n = (v) => v.toLocaleString("pt-BR");
@@ -161,7 +162,7 @@ function planoDeAcao(t, niveis, revisoes, cap) {
     },
     {
       fase: "Semana 1 · Frente 2",
-      foco: "Fechar a torneira (ganhos rápidos)",
+      foco: "Prevenir os próximos (ganhos rápidos)",
       agente: ["Registra a causa raiz de cada exceção nova, para medir se as correções funcionam."],
       time: [
         "Logística: conferência do brinde no CD2 noite; desviar o volume da Rota Express no Nordeste; frágil fora da Carga Norte.",
@@ -177,6 +178,7 @@ function planoDeAcao(t, niveis, revisoes, cap) {
       ],
       time: [
         `Todo caso tratado em até ${PARAMETROS.slaTime} dias úteis (SLA).`,
+        `Toda semana, auditoria de ${resumo.auditoria.tamanho} casos que o agente resolveu sozinho (regra, dados, tom e resultado); se mais de 1 em 10 precisar de ajuste, revisar a regra ou as instruções.`,
         `Atraso acima de ${PARAMETROS.reguaProvavelExtravio} dias úteis vira provável extravio: o cliente escolhe entre reenvio e reembolso (sem resposta em ${PARAMETROS.prazoEscolhaReembolso} dias úteis, segue o reenvio).`,
       ],
     },
@@ -221,6 +223,22 @@ export default function Diagnostico() {
           Abaixo, o caminho em 8 passos: do primeiro olhar na base até o plano de ação. Cada passo mostra o que foi
           feito, o número que o sustenta e a decisão tomada.
         </p>
+      </section>
+
+      {/* Princípios: a linha que guiou todas as decisões */}
+      <section className="rounded-2xl bg-white p-6 shadow-sm">
+        <p className="text-xs font-bold uppercase tracking-[0.3em] text-azul">Princípios que guiaram as decisões</p>
+        <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+          {PRINCIPIOS.map((p) => (
+            <li key={p.titulo} className="flex gap-3">
+              <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-limao" aria-hidden />
+              <span>
+                <span className="block font-bold text-azul">{p.titulo}</span>
+                <span className="block text-sm text-stone-600">{p.texto}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <ol className="space-y-6">
@@ -383,7 +401,7 @@ export default function Diagnostico() {
             <>
               Princípio: <strong>o cliente nunca fica no escuro</strong>. Toda exceção gera uma mensagem dizendo o que
               houve, o que está sendo feito e qual é o próximo passo. Consulta rápida em{" "}
-              <LinkInterno href="/como-funciona">Como funciona</LinkInterno>.
+              <LinkInterno href="/consultas-rapidas">Consultas rápidas</LinkInterno>.
             </>
           }
         >
@@ -407,10 +425,13 @@ export default function Diagnostico() {
           prova={`${n(niveis.agente)} só o agente · ${n(niveis.confirmacao)} agente + confirmação do time · ${n(niveis.time)} só o time`}
           decisao={
             <>
-              <strong>O código decide o caminho, a IA prepara e escreve, e uma pessoa responde pelas ações com custo.</strong>{" "}
+              <strong>O código decide o caminho, a IA prepara e escreve, e o time age nas ações com custo ou risco.</strong>{" "}
               O time deixa de tratar {n(t.time)} casos do zero: confere {n(niveis.confirmacao)} ações prontas e dedica o
               tempo de análise aos {n(niveis.time)} que pedem julgamento. Veja na{" "}
-              <LinkInterno href="/fila">Fila do dia</LinkInterno> e no <LinkInterno href="/agente">Agente</LinkInterno>.
+              <LinkInterno href="/fila">Fila do dia</LinkInterno> e no <LinkInterno href="/agente">Agente</LinkInterno>.{" "}
+              Princípio da <strong>transparência</strong>: a autonomia do agente vem com rastro. Cada decisão mostra os
+              dados, a regra e o que ele fez, e toda semana uma pessoa audita uma amostra dos casos que ele resolveu
+              sozinho (<LinkInterno href="/agente/auditoria">Auditoria e histórico</LinkInterno>).
             </>
           }
         >
