@@ -5,6 +5,7 @@
 // nenhuma decisão. A conversa fica só nesta tela.
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 
 const SUGESTOES_GERAIS = [
   "O que você fez hoje?",
@@ -12,6 +13,26 @@ const SUGESTOES_GERAIS = [
   "Quais são os primeiros casos da fila do time?",
   "Quando eu preciso confirmar um reembolso?",
 ];
+
+// Caminhos do site (/agente/diario?situacao=...) e números de pedido viram links.
+const LINKS = /(\/(?:agente\/diario|agente\/auditoria|agente|fila|consultas-rapidas)(?:\?[^\s).,;]+)?|\bG[BC]\d{7}\b)/g;
+
+function TextoComLinks({ texto }) {
+  return texto.split(LINKS).map((parte, i) => {
+    if (i % 2 === 0) return parte;
+    const href = parte.startsWith("/") ? parte : `/agente?pedido=${parte}`;
+    let rotulo = parte;
+    if (parte.startsWith("/agente/diario?")) {
+      const filtro = new URLSearchParams(parte.split("?")[1]);
+      rotulo = `Diário: ${filtro.get("situacao") || filtro.get("mensagem") || "lista"}`;
+    }
+    return (
+      <Link key={i} href={href} className="font-semibold text-azul underline">
+        {rotulo}
+      </Link>
+    );
+  });
+}
 
 export default function PergunteAoAgente({ casoAtual = null }) {
   const [mensagens, setMensagens] = useState([]);
@@ -69,7 +90,7 @@ export default function PergunteAoAgente({ casoAtual = null }) {
                   m.quem === "time" ? "bg-azul text-white" : "bg-white text-foreground shadow-sm"
                 }`}
               >
-                {m.texto}
+                {m.quem === "agente" ? <TextoComLinks texto={m.texto} /> : m.texto}
               </p>
             </div>
           ))}

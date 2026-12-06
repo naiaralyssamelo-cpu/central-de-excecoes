@@ -18,7 +18,9 @@ export const metadata = { title: "Diário do agente · Central de Exceções" };
 
 const n = (v) => v.toLocaleString("pt-BR");
 
-export default function Diario() {
+export default async function Diario({ searchParams }) {
+  // Filtro vindo de um link (ex.: do "Pergunte ao agente"): /agente/diario?situacao=...
+  const { situacao, mensagem } = await searchParams;
   const p = placarDoDia(casos);
   const ordem = { agente: 0, confirmacao: 1, time: 2 };
   const linhas = [...casos]
@@ -69,7 +71,11 @@ export default function Diario() {
         ))}
       </ul>
 
-      <DiarioAgente linhas={linhas} />
+      <DiarioAgente
+        key={`${situacao ?? ""}|${mensagem ?? ""}`}
+        linhas={linhas}
+        filtroInicial={{ situacao: typeof situacao === "string" ? situacao : "", mensagem: typeof mensagem === "string" ? mensagem : "" }}
+      />
     </div>
   );
 }

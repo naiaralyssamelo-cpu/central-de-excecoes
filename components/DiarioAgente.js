@@ -19,9 +19,9 @@ const tipoSituacao = (depois) => (depois.startsWith("Aguardando") ? "Aguardando 
 const contarPor = (linhas, f) =>
   Object.entries(linhas.reduce((m, l) => ((m[f(l)] = (m[f(l)] || 0) + 1), m), {})).sort((a, b) => b[1] - a[1]);
 
-export default function DiarioAgente({ linhas }) {
-  const [mensagem, setMensagem] = useState("");
-  const [situacao, setSituacao] = useState("");
+export default function DiarioAgente({ linhas, filtroInicial = {} }) {
+  const [mensagem, setMensagem] = useState(filtroInicial.mensagem ?? "");
+  const [situacao, setSituacao] = useState(filtroInicial.situacao ?? "");
   const [soCobranca, setSoCobranca] = useState(false);
   const [busca, setBusca] = useState("");
   const [aberto, setAberto] = useState(null);
