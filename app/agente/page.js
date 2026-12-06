@@ -11,6 +11,11 @@ import casos from "../../dados/processado/casos.json";
 import SeletorCaso from "../../components/SeletorCaso";
 import DetalheCaso from "../../components/DetalheCaso";
 import RodarAgente from "../../components/RodarAgente";
+import { placarDoDia } from "../../lib/diario.mjs";
+import PergunteAoAgente from "../../components/PergunteAoAgente";
+
+const n = (v) => v.toLocaleString("pt-BR");
+const placar = placarDoDia(casos);
 
 // Um exemplo de cada situação importante (os mesmos casos testados em 03/12).
 const EXEMPLOS = [
@@ -45,6 +50,29 @@ export default async function Agente({ searchParams }) {
       />
 
       <div className="space-y-6">
+        <Link
+          href="/agente/diario"
+          className="block rounded-2xl bg-azul p-5 text-white shadow-sm hover:opacity-95"
+        >
+          <span className="flex items-center justify-between gap-4">
+            <span className="font-bold">Diário do agente · o que foi feito hoje (Dia 1)</span>
+            <span className="text-xl font-bold text-limao">→</span>
+          </span>
+          <span className="mt-3 grid grid-cols-3 gap-3 text-center">
+            <span>
+              <span className="block text-2xl font-bold text-limao">{n(placar.mensagens)}</span>
+              <span className="block text-xs text-white/80">clientes avisados</span>
+            </span>
+            <span>
+              <span className="block text-2xl font-bold text-limao">{n(placar.soAgente)}</span>
+              <span className="block text-xs text-white/80">casos só do agente</span>
+            </span>
+            <span>
+              <span className="block text-2xl font-bold text-limao">{n(placar.aguardando)}</span>
+              <span className="block text-xs text-white/80">perguntas aguardando o cliente</span>
+            </span>
+          </span>
+        </Link>
         <Link
           href="/agente/auditoria"
           className="flex items-center justify-between gap-4 rounded-2xl border-2 border-limao bg-white p-4 shadow-sm hover:bg-[#fbfbe0]"
@@ -81,6 +109,8 @@ export default async function Agente({ searchParams }) {
             <RodarAgente key={caso.id} id={caso.id} temTransportadora={caso.caminho.destinatarios.includes("transportadora")} />
           </>
         )}
+
+        <PergunteAoAgente key={caso?.id ?? "geral"} casoAtual={caso?.id ?? null} />
       </div>
     </div>
   );

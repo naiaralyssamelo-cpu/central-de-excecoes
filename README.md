@@ -12,7 +12,7 @@ O site tem 4 abas:
 |---|---|---|
 | **Diagnóstico** | Liderança | Princípios, dinheiro em risco e quanto a solução recupera, mapa dos 100% das exceções, Pareto das causas raiz, matriz esforço × impacto, plano de ação, premissas e observações |
 | **Fila do dia** | Time de Operações | Casos que precisam do time, na ordem *SLA estourado → dinheiro em risco*, com o lote que cabe na capacidade de hoje; a lista *Aguardando o cliente* (cada caso com data-limite e o que acontece sem resposta) e as *Cobranças às transportadoras* |
-| **Agente** | Time de Operações | Escolhe um caso → o agente investiga e escreve as mensagens → o time revisa e aprova quando a ação tem custo ou risco. Em `/agente/auditoria`: amostra semanal de 10 casos que o agente resolveu sozinho e o histórico de tudo o que ele fez |
+| **Agente** | Time de Operações | Escolhe um caso → o agente investiga e escreve as mensagens → o time revisa e aprova quando a ação tem custo ou risco. **Pergunte ao agente**: o time tira dúvidas sobre um caso, as regras ou o que o agente fez, e ele responde só com os dados da Central. Em `/agente/diario`: o que o agente fez no Dia 1 (os 2.000 clientes avisados). Em `/agente/auditoria`: amostra semanal de 10 casos que o agente resolveu sozinho e o histórico de tudo o que ele fez |
 | **Consultas rápidas** | Time de Operações | Princípios, quem resolve, o que fazer em cada tipo de exceção, regras, fluxogramas BPMN e perguntas frequentes |
 
 ## Como o agente funciona
@@ -50,6 +50,8 @@ lib/fluxograma.mjs    caminho de cada exceção + causa raiz
 lib/instrucoes-agente.mjs   instruções da IA e avisos por caso
 lib/principios.mjs    os 4 princípios (fonte única para o site)
 lib/historico-local.js      histórico e auditoria do agente (salvos no navegador)
+lib/diario.mjs        o que o agente fez no Dia 1 em cada caso
+lib/contexto-pergunta.mjs   o que a IA pode usar no "Pergunte ao agente"
 scripts/preparar-dados.mjs  motor: aplica as regras e gera dados/processado/
 docs/bpmn/            fluxogramas BPMN 2.0 (abrem no bpmn.io ou no Bizagi)
 ```
