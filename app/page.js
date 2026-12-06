@@ -597,6 +597,11 @@ export default function Diagnostico() {
             controlado.
           </li>
           <li>
+            <strong>Modelo de IA:</strong> o enunciado sugeria gerar uma chave gratuita no Groq, mas o acesso ao
+            console da Groq apresentou erro repetido. Como o enunciado permite qualquer modelo, foi usado o Google
+            Gemini (plano gratuito), com modelos de reserva caso um deles esteja indisponível.
+          </li>
+          <li>
             <strong>Chave da IA:</strong> fica só no servidor. Quem abre o site não tem acesso a ela.
           </li>
           <li>
